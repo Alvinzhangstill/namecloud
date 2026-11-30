@@ -1,6 +1,6 @@
 // ============================================
-// AI 调用模块 - DeepSeek 名字生成
-// 支持流式增量展示，失败时回退普通请求
+// AI 调用模块 - 通过自有安全后端代理生成名字
+// 支持流式增量展示，失败时回退普通请求，前端不接触任何 API Key
 // ============================================
 
 const AI = {
@@ -13,6 +13,8 @@ const AI = {
       try {
         return await this.generateStream(surname, gender, normalized);
       } catch (err) {
+        // 限流、配置缺失或请求参数错误不再重复重试
+        if (err?.noFallback) throw err;
         console.warn('流式生成失败，回退普通模式:', err);
       }
     }
@@ -22,6 +24,16 @@ const AI = {
 
   canStream() {
     return typeof ReadableStream !== 'undefined' && typeof TextDecoder !== 'undefined';
+  },
+
+  resolveEndpoint() {
+    if (CONFIG.API_BASE_URL === null || typeof CONFIG.API_BASE_URL === 'undefined') {
+      const err = new Error('尚未配置后端服务地址，请先部署阿里云 ECS 代理并配置 API_BASE_URL');
+      err.noFallback = true;
+      throw err;
+    }
+    const base = String(CONFIG.API_BASE_URL).replace(/\/+$/, '');
+    return `${base}/api/names/generate`;
   },
 
   async generateStream(surname, gender, { onProgress }) {
@@ -55,6 +67,11 @@ const AI = {
       });
     }
 
+    if (lineBuffer) {
+      const delta = this.readStreamDelta(lineBuffer);
+      if (delta) fullContent += delta;
+    }
+
     let names = this.filterNames(
       NameEngine.extractCompleteNameObjects(fullContent),
       surname,
@@ -78,7 +95,7 @@ const AI = {
   async generateRegular(surname, gender, options = {}) {
     const response = await this.requestNames(surname, gender, { stream: false });
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || '';
+    const content = data.content ?? data.choices?.[0]?.message?.content ?? '';
     const result = this.parseRegularContent(content);
     let names = this.filterNames(result.names || [], surname, CONFIG.NAMES_COUNT);
 
@@ -96,74 +113,61 @@ const AI = {
     return names.slice(0, CONFIG.NAMES_COUNT);
   },
 
-  async requestNames(surname, gender, { stream }) {
-    const response = await fetch(CONFIG.DEEPSEEK_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${CONFIG.DEEPSEEK_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: CONFIG.DEEPSEEK_MODEL,
-        messages: [
-          { role: 'system', content: '你是中文取名大师，始终返回严格 JSON。' },
-          { role: 'user', content: this.buildPrompt(surname, gender) },
-        ],
-        temperature: 0.78,
-        max_tokens: 3072,
-        stream,
-      }),
-    });
-
-    if (!response.ok) throw new Error(`API 请求失败: ${response.status}`);
-    return response;
-  },
-
-  buildPrompt(surname, gender) {
+  buildRequestPayload(surname, gender, stream) {
     const discarded = Storage.getDiscarded();
     const history = Storage.getHistory();
     const givenHistory = Storage.getGivenNameHistory();
-    const commonSurnames = Storage.getCommonSurnames
-      ? [...Storage.getCommonSurnames()].filter((item) => item.length === 1).slice(0, 80)
-      : [];
 
-    const lines = [
-      `请生成 ${CONFIG.NAMES_COUNT} 个中文名字，不含姓氏，每个名字2个字。`,
-      '返回严格 JSON，不要 Markdown，不要解释。',
-      '格式：{"names":[{"name":"安澜","charAnalysis":"安：平安；澜：波澜","meaning":"波澜不惊，安然自若","gender":"通用","style":"文雅","poem":"出自《岳阳楼记》","score":92}]}',
-      '要求：寓意好，评分 60-99，风格从文雅/大气/现代/古典/自然/简约/诗意/温婉/豪迈/清新中选，性别为男孩/女孩/通用。',
-      `名字首字尽量避免这些常见姓氏：${commonSurnames.join('、')}。`,
-    ];
+    // 合并历史与已抛弃的名字作为去重参考，交给服务端构建安全 Prompt
+    const excludedNames = [...new Set([...history.slice(-100), ...discarded.names])].slice(-120);
 
-    if (surname) {
-      lines.push(`姓氏为"${surname}"，名字中不能出现"${surname}"中的任何字。`);
-    }
-    if (gender && gender !== '通用') {
-      lines.push(`性别倾向：${gender}。`);
-    }
-    if (history.length > 0) {
-      lines.push(`以下完整姓名已出现过，勿重复：${history.slice(-120).join('、')}。`);
-    }
-    if (givenHistory.length > 0) {
-      lines.push(`以下名字已用过，勿重复：${givenHistory.slice(-120).join('、')}。`);
-    }
-    if (discarded.names.length > 0) {
-      lines.push(`已排除名字：${discarded.names.join('、')}。`);
-    }
-    if (discarded.styles.length > 0) {
-      lines.push(`已排除风格：${discarded.styles.join('、')}。`);
+    return {
+      surname,
+      gender,
+      count: CONFIG.NAMES_COUNT,
+      excludedNames,
+      excludedGivenNames: givenHistory.slice(-120),
+      excludedStyles: discarded.styles || [],
+      stream,
+    };
+  },
+
+  async requestNames(surname, gender, { stream }) {
+    const endpoint = this.resolveEndpoint();
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(this.buildRequestPayload(surname, gender, stream)),
+    });
+
+    if (!response.ok) {
+      let message = `取名请求失败（${response.status}）`;
+      try {
+        const errData = await response.json();
+        if (errData?.error) message = errData.error;
+      } catch (_) {
+        // 忽略非 JSON 错误体
+      }
+      const err = new Error(message);
+      if (response.status === 400 || response.status === 403 || response.status === 429 || response.status === 503) {
+        err.noFallback = true;
+      }
+      throw err;
     }
 
-    return lines.join('\n');
+    return response;
   },
 
   readStreamDelta(line) {
-    if (!line.startsWith('data: ')) return '';
-    const payload = line.slice(6).trim();
+    if (!line.startsWith('data:')) return '';
+    const payload = line.slice(5).trim();
     if (!payload || payload === '[DONE]') return '';
 
     try {
-      return JSON.parse(payload).choices?.[0]?.delta?.content || '';
+      const parsed = JSON.parse(payload);
+      return parsed.delta ?? parsed.choices?.[0]?.delta?.content ?? '';
     } catch (_) {
       return '';
     }
@@ -201,7 +205,7 @@ const AI = {
   },
 
   rememberNames(names, surname) {
-    Storage.addToHistory(names.map((item) => surname ? surname + item.name : item.name));
+    Storage.addToHistory(names.map((item) => (surname ? surname + item.name : item.name)));
     Storage.addToGivenNameHistory(names.map((item) => item.name));
   },
 };

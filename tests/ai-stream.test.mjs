@@ -5,9 +5,7 @@ import vm from 'node:vm';
 const sandbox = {
   Blob,
   CONFIG: {
-    DEEPSEEK_API_KEY: 'test-key',
-    DEEPSEEK_API_URL: 'https://example.test/chat',
-    DEEPSEEK_MODEL: 'deepseek-chat',
+    API_BASE_URL: 'https://api.example.test',
     NAMES_COUNT: 3,
   },
   console,
@@ -20,10 +18,7 @@ const sandbox = {
     addToHistory(names) {
       this.history.push(...names);
     },
-    discarded: { names: [], styles: [] },
-    getCommonSurnames() {
-      return new Set(['张', '王', '李']);
-    },
+    discarded: { names: ['旧名'], styles: ['豪迈'] },
     getDiscarded() {
       return this.discarded;
     },
@@ -37,6 +32,9 @@ const sandbox = {
     history: [],
     isDiscarded() {
       return false;
+    },
+    isStyleDiscarded(style) {
+      return this.discarded.styles.includes(style);
     },
     isInGivenNameHistory() {
       return false;
@@ -67,12 +65,19 @@ const names = [
 ];
 
 function encodeChunk(content) {
-  return `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
+  return `data: ${JSON.stringify({ delta: content, choices: [{ delta: { content } }] })}\n\n`;
 }
 
-sandbox.fetch = async (_url, options) => {
+sandbox.fetch = async (url, options) => {
+  // 断言：前端仅调用自有代理接口，且绝不携带 Authorization / API Key
+  assert.equal(url, 'https://api.example.test/api/names/generate');
+  assert.equal(options.headers.Authorization, undefined);
+
   const body = JSON.parse(options.body);
   assert.equal(body.stream, true);
+  assert.equal(body.count, 3);
+  assert.deepEqual(body.excludedStyles, ['豪迈']);
+  assert.ok(body.excludedNames.includes('旧名'));
 
   const chunks = [
     encodeChunk('{"names":['),
@@ -103,4 +108,4 @@ assert.deepEqual(plain(progress), [
 assert.deepEqual(plain(sandbox.Storage.history), ['清越', '知微', '景和']);
 assert.deepEqual(plain(sandbox.Storage.givenHistory), ['清越', '知微', '景和']);
 
-console.log('ok - streams names through progress callbacks');
+console.log('ok - streams names through safe backend proxy without exposing API key');

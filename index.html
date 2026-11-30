@@ -4,8 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NameCloud · 取名</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
     /* ============================================
        Reset & Base - Apple Style
@@ -35,8 +33,8 @@
       --radius-sm: 8px;
       --radius-md: 12px;
       --radius-lg: 20px;
-      --font-cn: 'Noto Serif SC', 'Songti SC', serif;
-      --font-en: 'Inter', -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif;
+      --font-cn: 'Songti SC', 'STSong', 'Noto Serif SC', 'PingFang SC', serif;
+      --font-en: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
     }
 
     body {
@@ -379,6 +377,16 @@
       background: rgba(0,113,227,0.08);
     }
 
+    .cloud-word.is-fav {
+      background: rgba(52,199,89,0.12);
+      color: #1e7e34 !important;
+    }
+
+    .cloud-word.is-discarded {
+      text-decoration: line-through;
+      opacity: 0.35 !important;
+    }
+
     .cloud-placeholder {
       min-height: 280px;
       display: flex;
@@ -509,6 +517,28 @@
       background: var(--bg);
       color: var(--text-secondary);
       font-weight: 500;
+    }
+
+    .modal-tag-btn {
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,59,48,0.22);
+      background: rgba(255,59,48,0.06);
+      color: var(--red);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .modal-tag-btn:hover {
+      background: rgba(255,59,48,0.14);
+    }
+
+    .modal-tag-btn.active {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
     }
 
     .modal-actions {
@@ -879,8 +909,6 @@
   </div>
 
   <!-- Scripts -->
-  <!-- 本地开发配置（含 API Key，不会提交到 GitHub） -->
-  <script src="config.local.js"></script>
   <script src="config.js"></script>
   <script src="storage.js"></script>
   <script src="name-engine.js"></script>
@@ -891,7 +919,7 @@
     // ============================================
     let currentNames = [];
     let currentSurname = '';
-    let currentModalName = null;
+    let currentModalItem = null;
 
     // ============================================
     // Page Switching
@@ -907,8 +935,6 @@
     }
 
     // ============================================
-    // ============================================
-    // ============================================
     // Gender Selection
     // ============================================
     function selectGender(btn, gender) {
@@ -916,7 +942,7 @@
       btn.classList.add('active');
     }
 
-// ============================================
+    // ============================================
     // Toast
     // ============================================
     let toastTimer;
@@ -926,7 +952,7 @@
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
     }
 
     // ============================================
@@ -998,6 +1024,16 @@
       return merged.slice(0, CONFIG.NAMES_COUNT);
     }
 
+    // 确定性哈希排序：让大小名字自然错落，同时避免流式增量渲染时位置乱跳
+    function stableOrderKey(text) {
+      let hash = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        hash ^= text.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
     // ============================================
     // Render Word Cloud - Flex 网格布局
     // ============================================
@@ -1013,35 +1049,32 @@
         return;
       }
 
-      // 创建 flex 网格容器
       const grid = document.createElement('div');
       grid.className = 'cloud-grid';
 
-      // 按评分排序
-      const sorted = [...names].sort((a, b) => b.score - a.score);
-      const maxScore = Math.max(...names.map(n => n.score));
-      const minScore = Math.min(...names.map(n => n.score));
+      const maxScore = Math.max(...names.map(n => Number(n.score) || 80));
+      const minScore = Math.min(...names.map(n => Number(n.score) || 80));
       const range = maxScore - minScore || 1;
 
-      // 打乱顺序让大小名字交错分布
-      for (let i = sorted.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [sorted[i], sorted[j]] = [sorted[j], sorted[i]];
-      }
+      // 按确定性哈希打散顺序，避免流式到达时整体跳动
+      const ordered = [...names].sort((a, b) => stableOrderKey(a.name) - stableOrderKey(b.name));
 
-      sorted.forEach((item) => {
-        const ratio = (item.score - minScore) / range;
-        const fontSize = 14 + ratio * 28;
-        const opacity = 0.6 + ratio * 0.4;
+      ordered.forEach((item) => {
+        const score = Number(item.score) || 80;
+        const ratio = (score - minScore) / range;
+        const fontSize = 16 + ratio * 24;
+        const opacity = 0.65 + ratio * 0.35;
         const displayName = surname ? surname + item.name : item.name;
 
         const el = document.createElement('span');
         el.className = 'cloud-word';
+        if (Storage.isFavorite(displayName)) el.classList.add('is-fav');
+        if (Storage.isDiscarded(displayName)) el.classList.add('is-discarded');
         el.textContent = displayName;
         el.style.fontSize = fontSize + 'px';
         el.style.opacity = opacity;
-        el.style.color = getColorByScore(item.score);
-        el.title = `${item.meaning} (${item.score}分)`;
+        el.style.color = getColorByScore(score);
+        el.title = `${item.meaning || ''} (${score}分)`;
         el.addEventListener('click', () => openModal(item, surname));
 
         grid.appendChild(el);
@@ -1060,41 +1093,82 @@
     // ============================================
     // Modal
     // ============================================
-    function openModal(item, surname) {
-      currentModalName = surname ? surname + item.name : item.name;
-      const data = { ...item, fullName: currentModalName };
-
-      document.getElementById('modalName').textContent = data.fullName;
-      document.getElementById('modalScore').textContent = `★ ${data.score} 分`;
-      document.getElementById('modalCharAnalysis').textContent = data.charAnalysis;
-      document.getElementById('modalMeaning').textContent = data.meaning;
-      document.getElementById('modalPoem').textContent = data.poem || '暂无直接出处';
-
-      // Tags
-      const tagsContainer = document.getElementById('modalTags');
-      tagsContainer.innerHTML = '';
-      const tags = [data.gender, data.style];
-      tags.forEach(t => {
-        const span = document.createElement('span');
-        span.className = 'modal-tag';
-        span.textContent = t;
-        tagsContainer.appendChild(span);
-      });
-
-      // 按钮状态
+    function syncModalState() {
+      if (!currentModalItem) return;
+      const fullName = currentModalItem.fullName;
       const btnFav = document.getElementById('btnFav');
       const btnDiscard = document.getElementById('btnDiscard');
-      btnFav.textContent = Storage.isFavorite(data.fullName) ? '✓ 已收藏' : '♡ 收藏';
-      btnFav.classList.toggle('active', Storage.isFavorite(data.fullName));
-      btnDiscard.textContent = Storage.isDiscarded(data.fullName) ? '✓ 已抛弃' : '✕ 抛弃';
-      btnDiscard.classList.toggle('active', Storage.isDiscarded(data.fullName));
+
+      const isFav = Storage.isFavorite(fullName);
+      const isDis = Storage.isDiscarded(fullName);
+
+      btnFav.textContent = isFav ? '✓ 已收藏' : '♡ 收藏';
+      btnFav.classList.toggle('active', isFav);
+      btnDiscard.textContent = isDis ? '✓ 已抛弃' : '✕ 抛弃';
+      btnDiscard.classList.toggle('active', isDis);
+    }
+
+    function renderModalTags(data) {
+      const tagsContainer = document.getElementById('modalTags');
+      tagsContainer.innerHTML = '';
+
+      if (data.gender) {
+        const genderTag = document.createElement('span');
+        genderTag.className = 'modal-tag';
+        genderTag.textContent = data.gender;
+        tagsContainer.appendChild(genderTag);
+      }
+
+      if (data.style) {
+        const styleTag = document.createElement('span');
+        styleTag.className = 'modal-tag';
+        styleTag.textContent = data.style;
+        tagsContainer.appendChild(styleTag);
+
+        // 允许一键将不喜欢的风格加入或移出抛弃池
+        const styleBtn = document.createElement('button');
+        styleBtn.type = 'button';
+        styleBtn.className = 'modal-tag-btn';
+        const discarded = Storage.isStyleDiscarded(data.style);
+        styleBtn.classList.toggle('active', discarded);
+        styleBtn.textContent = discarded ? `已屏蔽「${data.style}」风格（点击恢复）` : `✕ 不喜欢「${data.style}」风格`;
+        styleBtn.addEventListener('click', () => {
+          if (Storage.isStyleDiscarded(data.style)) {
+            Storage.restoreStyle(data.style);
+            showToast(`已恢复风格：${data.style}`);
+          } else {
+            Storage.discardStyle(data.style);
+            showToast(`已屏蔽「${data.style}」风格，后续不再生成`);
+          }
+          renderModalTags(data);
+          renderDiscarded();
+        });
+        tagsContainer.appendChild(styleBtn);
+      }
+    }
+
+    function openModal(item, surname) {
+      const fullName = surname ? surname + item.name : item.name;
+      currentModalItem = {
+        ...item,
+        fullName,
+      };
+
+      document.getElementById('modalName').textContent = fullName;
+      document.getElementById('modalScore').textContent = `★ ${item.score} 分`;
+      document.getElementById('modalCharAnalysis').textContent = item.charAnalysis || '暂无单字解析';
+      document.getElementById('modalMeaning').textContent = item.meaning || '暂无寓意说明';
+      document.getElementById('modalPoem').textContent = item.poem || '暂无直接出处';
+
+      renderModalTags(currentModalItem);
+      syncModalState();
 
       document.getElementById('modal').classList.add('active');
     }
 
     function closeModal() {
       document.getElementById('modal').classList.remove('active');
-      currentModalName = null;
+      currentModalItem = null;
     }
 
     // 点击遮罩关闭
@@ -1108,55 +1182,64 @@
     });
 
     // ============================================
-    // Favorite / Discard Actions
+    // Favorite / Discard Actions（保持状态互斥与实时联动）
     // ============================================
     function handleFav() {
-      if (!currentModalName) return;
-      const item = currentNames.find(n => (currentSurname + n.name) === currentModalName);
-      if (!item) return;
+      if (!currentModalItem) return;
+      const fullName = currentModalItem.fullName;
 
       const fullData = {
-        name: currentModalName,
-        charAnalysis: item.charAnalysis,
-        meaning: item.meaning,
-        gender: item.gender,
-        style: item.style,
-        poem: item.poem,
-        score: item.score,
+        name: fullName,
+        charAnalysis: currentModalItem.charAnalysis,
+        meaning: currentModalItem.meaning,
+        gender: currentModalItem.gender,
+        style: currentModalItem.style,
+        poem: currentModalItem.poem,
+        score: currentModalItem.score,
       };
 
-      if (Storage.isFavorite(currentModalName)) {
-        Storage.removeFavorite(currentModalName);
+      if (Storage.isFavorite(fullName)) {
+        Storage.removeFavorite(fullName);
         showToast('已取消收藏');
       } else {
+        // 收藏时自动移出抛弃池，保证状态互斥
+        if (Storage.isDiscarded(fullName)) {
+          Storage.restoreName(fullName);
+        }
         Storage.addFavorite(fullData);
         showToast('✓ 已加入仓库');
       }
 
-      // 更新按钮
-      const btnFav = document.getElementById('btnFav');
-      btnFav.textContent = Storage.isFavorite(currentModalName) ? '✓ 已收藏' : '♡ 收藏';
-      btnFav.classList.toggle('active', Storage.isFavorite(currentModalName));
+      syncModalState();
+      renderFavorites();
+      renderDiscarded();
+      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
     }
 
     function handleDiscard() {
-      if (!currentModalName) return;
+      if (!currentModalItem) return;
+      const fullName = currentModalItem.fullName;
 
-      if (Storage.isDiscarded(currentModalName)) {
-        Storage.restoreName(currentModalName);
+      if (Storage.isDiscarded(fullName)) {
+        Storage.restoreName(fullName);
         showToast('已恢复');
       } else {
-        Storage.discardName(currentModalName);
+        // 抛弃时自动移出收藏，保证状态互斥
+        if (Storage.isFavorite(fullName)) {
+          Storage.removeFavorite(fullName);
+        }
+        Storage.discardName(fullName);
         showToast('已加入抛弃池，后续不再生成');
       }
 
-      const btnDiscard = document.getElementById('btnDiscard');
-      btnDiscard.textContent = Storage.isDiscarded(currentModalName) ? '✓ 已抛弃' : '✕ 抛弃';
-      btnDiscard.classList.toggle('active', Storage.isDiscarded(currentModalName));
+      syncModalState();
+      renderFavorites();
+      renderDiscarded();
+      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
     }
 
     // ============================================
-    // Favorites Page
+    // Favorites Page（安全 DOM 渲染，杜绝 XSS）
     // ============================================
     function renderFavorites() {
       const favs = Storage.getFavorites();
@@ -1165,66 +1248,116 @@
       const count = document.getElementById('favCount');
 
       count.textContent = `${favs.length} 个收藏`;
+      grid.innerHTML = '';
 
       if (favs.length === 0) {
-        grid.innerHTML = '';
         empty.style.display = 'block';
         return;
       }
 
       empty.style.display = 'none';
-      grid.innerHTML = favs.map((item, idx) => `
-        <div class="card">
-          <div class="card-name">${item.name}</div>
-          <div class="card-meta">${item.gender} · ${item.style} · ★ ${item.score}</div>
-          <div class="card-meaning">${item.meaning}</div>
-          <div class="card-actions">
-            <div class="star-rating" data-idx="${idx}">
-              ${[1,2,3,4,5].map(s => `<span class="star ${s <= item.personalScore ? 'active' : ''}" data-score="${s}">★</span>`).join('')}
-            </div>
-            <button class="btn-sm-primary" onclick="viewFavoriteDetail('${item.name}')">详情</button>
-            <button class="btn-sm-danger" onclick="removeFavorite('${item.name}')">删除</button>
-          </div>
-        </div>
-      `).join('');
 
-      // 评分事件
-      document.querySelectorAll('.star-rating').forEach(container => {
-        const idx = parseInt(container.dataset.idx);
-        container.querySelectorAll('.star').forEach(star => {
+      favs.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+
+        const nameEl = document.createElement('div');
+        nameEl.className = 'card-name';
+        nameEl.textContent = item.name;
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'card-meta';
+        metaEl.textContent = `${item.gender || '通用'} · ${item.style || '雅致'} · ★ ${item.score}`;
+
+        const meaningEl = document.createElement('div');
+        meaningEl.className = 'card-meaning';
+        meaningEl.textContent = item.meaning || '';
+
+        const actionsEl = document.createElement('div');
+        actionsEl.className = 'card-actions';
+
+        const ratingEl = document.createElement('div');
+        ratingEl.className = 'star-rating';
+        for (let s = 1; s <= 5; s++) {
+          const star = document.createElement('span');
+          star.className = `star ${s <= (item.personalScore || 0) ? 'active' : ''}`;
+          star.textContent = '★';
           star.addEventListener('click', () => {
-            const score = parseInt(star.dataset.score);
-            const favs = Storage.getFavorites();
-            if (favs[idx]) {
-              Storage.updateScore(favs[idx].name, score);
-              renderFavorites();
-              showToast(`已评分 ${score} 星`);
-            }
+            Storage.updateScore(item.name, s);
+            renderFavorites();
+            showToast(`已评分 ${s} 星`);
           });
-        });
-      });
-    }
+          ratingEl.appendChild(star);
+        }
 
-    function viewFavoriteDetail(name) {
-      const favs = Storage.getFavorites();
-      const item = favs.find(f => f.name === name);
-      if (item) {
-        currentSurname = '';
-        currentNames = [item];
-        currentModalName = item.name;
-        openModal(item, '');
-      }
+        const detailBtn = document.createElement('button');
+        detailBtn.type = 'button';
+        detailBtn.className = 'btn-sm-primary';
+        detailBtn.textContent = '详情';
+        detailBtn.addEventListener('click', () => openModal(item, ''));
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-sm-danger';
+        removeBtn.textContent = '删除';
+        removeBtn.addEventListener('click', () => removeFavorite(item.name));
+
+        actionsEl.append(ratingEl, detailBtn, removeBtn);
+        card.append(nameEl, metaEl, meaningEl, actionsEl);
+        grid.appendChild(card);
+      });
     }
 
     function removeFavorite(name) {
       Storage.removeFavorite(name);
       renderFavorites();
+      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
       showToast('已移除');
     }
 
     // ============================================
-    // Discarded Page
+    // Discarded Page（安全 DOM 渲染，杜绝 XSS）
     // ============================================
+    function createSectionHeading(text, marginTop = false) {
+      const heading = document.createElement('div');
+      heading.style.gridColumn = '1 / -1';
+      heading.style.fontSize = '13px';
+      heading.style.color = 'var(--text-secondary)';
+      heading.style.fontWeight = '600';
+      heading.style.marginBottom = '-8px';
+      if (marginTop) heading.style.marginTop = '8px';
+      heading.textContent = text;
+      return heading;
+    }
+
+    function createDiscardCard(title, subtitle, onRestore) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const nameEl = document.createElement('div');
+      nameEl.className = 'card-name';
+      nameEl.style.fontSize = '18px';
+      nameEl.textContent = title;
+
+      const metaEl = document.createElement('div');
+      metaEl.className = 'card-meta';
+      metaEl.textContent = subtitle;
+
+      const actionsEl = document.createElement('div');
+      actionsEl.className = 'card-actions';
+      actionsEl.style.marginTop = '12px';
+
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.className = 'btn-sm-ghost';
+      restoreBtn.textContent = '↩ 恢复';
+      restoreBtn.addEventListener('click', onRestore);
+
+      actionsEl.appendChild(restoreBtn);
+      card.append(nameEl, metaEl, actionsEl);
+      return card;
+    }
+
     function renderDiscarded() {
       const data = Storage.getDiscarded();
       const grid = document.getElementById('discardGrid');
@@ -1233,49 +1366,38 @@
 
       const total = data.names.length + data.styles.length;
       count.textContent = `${total} 个`;
+      grid.innerHTML = '';
 
       if (total === 0) {
-        grid.innerHTML = '';
         empty.style.display = 'block';
         return;
       }
 
       empty.style.display = 'none';
 
-      let html = '';
-
       if (data.names.length > 0) {
-        html += '<div style="grid-column: 1 / -1; font-size: 13px; color: var(--text-secondary); font-weight: 600; margin-bottom: -8px;">已抛弃的名字</div>';
-        html += data.names.map(name => `
-          <div class="card">
-            <div class="card-name" style="font-size: 18px;">${name}</div>
-            <div class="card-meta">已抛弃 · 不再生成</div>
-            <div class="card-actions" style="margin-top: 12px;">
-              <button class="btn-sm-ghost" onclick="restoreName('${name}')">↩ 恢复</button>
-            </div>
-          </div>
-        `).join('');
+        grid.appendChild(createSectionHeading('已抛弃的名字'));
+        data.names.forEach((name) => {
+          grid.appendChild(
+            createDiscardCard(name, '已抛弃 · 不再生成', () => restoreName(name))
+          );
+        });
       }
 
       if (data.styles.length > 0) {
-        html += '<div style="grid-column: 1 / -1; font-size: 13px; color: var(--text-secondary); font-weight: 600; margin-bottom: -8px; margin-top: 8px;">已抛弃的风格</div>';
-        html += data.styles.map(style => `
-          <div class="card">
-            <div class="card-name" style="font-size: 18px;">${style}</div>
-            <div class="card-meta">已抛弃 · 不再生成此风格</div>
-            <div class="card-actions" style="margin-top: 12px;">
-              <button class="btn-sm-ghost" onclick="restoreStyle('${style}')">↩ 恢复</button>
-            </div>
-          </div>
-        `).join('');
+        grid.appendChild(createSectionHeading('已抛弃的风格', data.names.length > 0));
+        data.styles.forEach((style) => {
+          grid.appendChild(
+            createDiscardCard(style, '已抛弃 · 不再生成此风格', () => restoreStyle(style))
+          );
+        });
       }
-
-      grid.innerHTML = html;
     }
 
     function restoreName(name) {
       Storage.restoreName(name);
       renderDiscarded();
+      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
       showToast('已恢复：' + name);
     }
 
@@ -1289,7 +1411,6 @@
     // Init - 页面加载时预渲染
     // ============================================
     document.addEventListener('DOMContentLoaded', () => {
-      // 如果 localStorage 中有数据，预渲染
       renderFavorites();
       renderDiscarded();
     });

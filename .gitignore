@@ -1,5 +1,6 @@
-# 本地配置文件（包含 API Key）
+# 本地与服务端密钥配置（绝对禁止提交到 Git）
 config.local.js
+server/.env
 
 # 系统文件
 .DS_Store

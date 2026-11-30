@@ -33,21 +33,23 @@ test('keeps already emitted names out of progress batches', () => {
   assert.equal(seen.has('知微'), true);
 });
 
-test('filters surname characters, discarded names, history, and duplicates', () => {
+test('filters surname characters, discarded names/styles, history, and duplicates', () => {
   const storage = {
     isDiscarded: (fullName) => fullName === '林知微',
+    isStyleDiscarded: (style) => style === '豪迈',
     isInHistory: (fullName) => fullName === '林景和',
     isStrongSurname: (char) => char === '张',
     isInGivenNameHistory: (givenName) => givenName === '安澜',
   };
   const names = [
-    { name: '知微', score: 91 },
-    { name: '景和', score: 90 },
-    { name: '林越', score: 93 },
-    { name: '张远', score: 92 },
-    { name: '安澜', score: 89 },
-    { name: '清越', score: 94 },
-    { name: '清越', score: 88 },
+    { name: '知微', style: '文雅', score: 91 },
+    { name: '景和', style: '大气', score: 90 },
+    { name: '林越', style: '清新', score: 93 },
+    { name: '张远', style: '大气', score: 92 },
+    { name: '安澜', style: '文雅', score: 89 },
+    { name: '沧溟', style: '豪迈', score: 95 },
+    { name: '清越', style: '清新', score: 94 },
+    { name: '清越', style: '清新', score: 88 },
   ];
 
   const filtered = NameEngine.filterUniqueNames(names, {

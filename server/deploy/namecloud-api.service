@@ -1,0 +1,22 @@
+[Unit]
+Description=NameCloud API Proxy Service
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/namecloud
+ExecStart=/usr/bin/node /opt/namecloud/server/index.mjs
+Restart=always
+RestartSec=3
+Environment=NODE_ENV=production
+
+# 建议创建低权限用户运行，如无独立用户可改为当前部署用户
+User=www-data
+Group=www-data
+
+# 日志输出到 systemd journal，可用 journalctl -u namecloud-api -f 查看
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

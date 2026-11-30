@@ -82,6 +82,7 @@ return {
 
       const fullName = surname ? surname + item.name : item.name;
       if (storage?.isDiscarded?.(fullName)) continue;
+      if (storage?.isStyleDiscarded?.(item.style)) continue;
       if (storage?.isInHistory?.(fullName)) continue;
       if (storage?.isInGivenNameHistory?.(item.name)) continue;
       if (surname && [...surname].some((ch) => item.name.includes(ch))) continue;
