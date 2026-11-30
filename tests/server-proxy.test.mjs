@@ -150,14 +150,17 @@ function close(server) {
     assert.ok(limitJson.error.includes('请求太频繁'));
     console.log('ok - enforces per-minute rate limit with 429');
 
-    // 2.6 静态托管白名单安全验证：允许 index.html，拒绝 server/.env 或 server/index.mjs
+    // 2.6 静态托管白名单安全验证：允许 index.html 与赞赏码图片，拒绝 server/.env 或 server/index.mjs
     const indexRes = await fetch(`${baseUrl}/`);
     assert.equal(indexRes.status, 200);
+    const rewardRes = await fetch(`${baseUrl}/assets/wechat-reward.jpg`);
+    assert.equal(rewardRes.status, 200);
+    assert.equal(rewardRes.headers.get('content-type'), 'image/jpeg');
     const envRes = await fetch(`${baseUrl}/server/.env`);
     assert.equal(envRes.status, 404);
     const serverCodeRes = await fetch(`${baseUrl}/server/index.mjs`);
     assert.equal(serverCodeRes.status, 404);
-    console.log('ok - static allowlist serves frontend only and hides server directory');
+    console.log('ok - static allowlist serves frontend and reward image only and hides server directory');
 
     assert.equal(upstreamCalls.length, 2);
   } finally {

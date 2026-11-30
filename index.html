@@ -105,6 +105,17 @@
       color: white;
     }
 
+    .nav-links button.nav-reward-btn {
+      color: #a66f14;
+      background: rgba(217,164,65,0.14);
+      margin-left: 4px;
+    }
+
+    .nav-links button.nav-reward-btn:hover {
+      background: rgba(217,164,65,0.24);
+      color: #8a5a0c;
+    }
+
     /* ============================================
        Main Container
        ============================================ */
@@ -764,13 +775,91 @@
     }
 
     /* ============================================
+       Footer & Reward Modal（微信赞赏）
+       ============================================ */
+    .site-footer {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8px 24px 40px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-tertiary);
+    }
+
+    .footer-reward-link {
+      background: none;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-en);
+    }
+
+    .footer-reward-link:hover {
+      background: rgba(217,164,65,0.14);
+      color: #8a5a0c;
+    }
+
+    .reward-modal {
+      max-width: 380px;
+      text-align: center;
+      padding: 28px 26px 24px;
+    }
+
+    .reward-title {
+      font-family: var(--font-cn);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .reward-desc {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .reward-qr-box {
+      display: inline-block;
+      padding: 10px;
+      background: #fff;
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 14px;
+    }
+
+    .reward-qr-box img {
+      display: block;
+      width: 236px;
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    .reward-tip {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    /* ============================================
        Responsive
        ============================================ */
     @media (max-width: 640px) {
+      nav { padding: 0 12px; }
+      .nav-brand { font-size: 16px; }
+      .nav-links button { padding: 6px 10px; font-size: 12px; }
       .hero h1 { font-size: 32px; }
-      .container { padding: 64px 16px 32px; }
+      .container { padding: 64px 16px 24px; }
       .cloud-container { min-height: 340px; padding: 20px; }
       .modal { padding: 24px; }
+      .reward-modal { padding: 24px 20px 20px; }
+      .reward-qr-box img { width: 210px; }
       .card-grid { grid-template-columns: 1fr; }
       .input-section { flex-direction: column; align-items: stretch; }
       .input-group { width: 100%; }
@@ -787,6 +876,7 @@
       <button class="active" onclick="switchPage('home')">取名</button>
       <button onclick="switchPage('favorites')">仓库</button>
       <button onclick="switchPage('discarded')">抛弃池</button>
+      <button class="nav-reward-btn" type="button" onclick="openRewardModal()">赞赏</button>
     </div>
   </nav>
 
@@ -905,6 +995,27 @@
         <button class="btn-fav" id="btnFav" onclick="handleFav()">♡ 收藏</button>
         <button class="btn-discard" id="btnDiscard" onclick="handleDiscard()">✕ 抛弃</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       Footer & Reward Modal（微信赞赏）
+       ============================================ -->
+  <footer class="site-footer">
+    <button class="footer-reward-link" type="button" onclick="openRewardModal()">
+      个人开发维护 · 如果帮你找到了心仪的名字，欢迎随心赞赏支持
+    </button>
+  </footer>
+
+  <div class="modal-overlay" id="rewardModal">
+    <div class="modal reward-modal">
+      <button class="modal-close" type="button" onclick="closeRewardModal()">✕</button>
+      <div class="reward-title">赞赏支持</div>
+      <p class="reward-desc">如果帮你找到了心仪的名字，欢迎随心赞赏支持服务器与 AI 费用，谢谢</p>
+      <div class="reward-qr-box">
+        <img src="assets/wechat-reward.jpg" alt="微信赞赏码" loading="lazy">
+      </div>
+      <div class="reward-tip">微信扫一扫 · 手机端可长按保存图片识别</div>
     </div>
   </div>
 
@@ -1171,14 +1282,29 @@
       currentModalItem = null;
     }
 
+    function openRewardModal() {
+      document.getElementById('rewardModal').classList.add('active');
+    }
+
+    function closeRewardModal() {
+      document.getElementById('rewardModal').classList.remove('active');
+    }
+
     // 点击遮罩关闭
     document.getElementById('modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
 
+    document.getElementById('rewardModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closeRewardModal();
+    });
+
     // ESC 关闭
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Escape') {
+        closeModal();
+        closeRewardModal();
+      }
     });
 
     // ============================================
