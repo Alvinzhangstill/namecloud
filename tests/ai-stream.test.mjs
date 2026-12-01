@@ -69,7 +69,6 @@ function encodeChunk(content) {
 }
 
 sandbox.fetch = async (url, options) => {
-  // 断言：前端仅调用自有代理接口，且绝不携带 Authorization / API Key
   assert.equal(url, 'https://api.example.test/api/names/generate');
   assert.equal(options.headers.Authorization, undefined);
 

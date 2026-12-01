@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>NameCloud · 取名</title>
   <style>
-    /* ============================================
-       Reset & Base - Apple Style
-       ============================================ */
+    
     *, *::before, *::after {
       margin: 0;
       padding: 0;
@@ -46,9 +44,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* ============================================
-       Navigation
-       ============================================ */
+    
     nav {
       position: fixed;
       top: 0;
@@ -116,18 +112,14 @@
       color: #8a5a0c;
     }
 
-    /* ============================================
-       Main Container
-       ============================================ */
+    
     .container {
       max-width: 720px;
       margin: 0 auto;
       padding: 72px 24px 48px;
     }
 
-    /* ============================================
-       Hero Section
-       ============================================ */
+    
     .hero {
       text-align: center;
       padding: 40px 0 32px;
@@ -149,9 +141,7 @@
       margin: 0 auto;
     }
 
-    /* ============================================
-       Input Section
-       ============================================ */
+    
     .input-section {
       display: flex;
       justify-content: center;
@@ -260,9 +250,7 @@
       box-shadow: none;
     }
 
-    /* ============================================
-       Loading
-       ============================================ */
+    
     .loading {
       display: none;
       text-align: center;
@@ -342,9 +330,7 @@
       transition: width 0.25s ease;
     }
 
-    /* ============================================
-       Word Cloud
-       ============================================ */
+    
     .cloud-container {
       display: none;
       width: 100%;
@@ -408,9 +394,7 @@
       text-align: center;
     }
 
-    /* ============================================
-       Modal
-       ============================================ */
+    
     .modal-overlay {
       display: none;
       position: fixed;
@@ -599,9 +583,7 @@
       color: white;
     }
 
-    /* ============================================
-       Favorites & Discard Pages
-       ============================================ */
+    
     .page {
       display: none;
     }
@@ -712,7 +694,7 @@
       background: #e8e8ed;
     }
 
-    /* Star Rating */
+    
     .star-rating {
       display: flex;
       gap: 2px;
@@ -733,7 +715,7 @@
       color: var(--orange);
     }
 
-    /* Empty State */
+    
     .empty-state {
       text-align: center;
       padding: 60px 20px;
@@ -749,9 +731,7 @@
       font-size: 15px;
     }
 
-    /* ============================================
-       Toast
-       ============================================ */
+    
     .toast {
       position: fixed;
       bottom: 32px;
@@ -774,9 +754,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* ============================================
-       Footer & Reward Modal（微信赞赏）
-       ============================================ */
+    
     .site-footer {
       max-width: 720px;
       margin: 0 auto;
@@ -847,9 +825,7 @@
       color: var(--text-tertiary);
     }
 
-    /* ============================================
-       Responsive
-       ============================================ */
+    
     @media (max-width: 640px) {
       nav { padding: 0 12px; }
       .nav-brand { font-size: 16px; }
@@ -869,7 +845,7 @@
 </head>
 <body>
 
-  <!-- Navigation -->
+  
   <nav>
     <div class="nav-brand">Name<span>Cloud</span></div>
     <div class="nav-links">
@@ -880,12 +856,10 @@
     </div>
   </nav>
 
-  <!-- Toast -->
+  
   <div class="toast" id="toast"></div>
 
-  <!-- ============================================
-       Page: Home
-       ============================================ -->
+  
   <div class="container page active" id="page-home">
     <div class="hero">
       <h1>取名</h1>
@@ -920,21 +894,19 @@
       </div>
     </div>
 
-    <!-- Loading -->
+    
     <div class="loading" id="loading">
       <div class="loading-spinner"></div>
       <p>AI 正在为您创作名字...</p>
     </div>
 
-    <!-- Word Cloud -->
+    
     <div class="cloud-container" id="cloud">
       <div id="cloudWords"></div>
     </div>
   </div>
 
-  <!-- ============================================
-       Page: Favorites
-       ============================================ -->
+  
   <div class="container page" id="page-favorites">
     <div class="page-header">
       <h2>我的仓库</h2>
@@ -947,9 +919,7 @@
     </div>
   </div>
 
-  <!-- ============================================
-       Page: Discarded
-       ============================================ -->
+  
   <div class="container page" id="page-discarded">
     <div class="page-header">
       <h2>抛弃池</h2>
@@ -962,9 +932,7 @@
     </div>
   </div>
 
-  <!-- ============================================
-       Modal
-       ============================================ -->
+  
   <div class="modal-overlay" id="modal">
     <div class="modal">
       <button class="modal-close" onclick="closeModal()">✕</button>
@@ -998,9 +966,7 @@
     </div>
   </div>
 
-  <!-- ============================================
-       Footer & Reward Modal（微信赞赏）
-       ============================================ -->
+  
   <footer class="site-footer">
     <button class="footer-reward-link" type="button" onclick="openRewardModal()">
       个人开发维护 · 如果帮你找到了心仪的名字，欢迎随心赞赏支持
@@ -1019,22 +985,16 @@
     </div>
   </div>
 
-  <!-- Scripts -->
-  <script src="config.js"></script>
+  
   <script src="storage.js"></script>
   <script src="name-engine.js"></script>
   <script src="ai.js"></script>
   <script>
-    // ============================================
-    // App State
-    // ============================================
+
     let currentNames = [];
     let currentSurname = '';
     let currentModalItem = null;
 
-    // ============================================
-    // Page Switching
-    // ============================================
     function switchPage(page) {
       document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
@@ -1045,17 +1005,11 @@
       if (page === 'discarded') renderDiscarded();
     }
 
-    // ============================================
-    // Gender Selection
-    // ============================================
     function selectGender(btn, gender) {
       document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
     }
 
-    // ============================================
-    // Toast
-    // ============================================
     let toastTimer;
 
     function showToast(msg) {
@@ -1066,9 +1020,6 @@
       toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
     }
 
-    // ============================================
-    // Generate Names
-    // ============================================
     async function handleGenerate() {
       const surname = document.getElementById('surname').value.trim();
       currentSurname = surname;
@@ -1084,24 +1035,24 @@
       cloud.classList.add('active');
       currentNames = [];
       renderCloud(currentNames, surname);
-      updateGenerationStatus(0, CONFIG.NAMES_COUNT, '名字会逐个出现');
+      updateGenerationStatus(0, AI.getConfig().NAMES_COUNT, '名字会逐个出现');
 
       try {
         const names = await AI.generateNames(surname, gender, {
           onProgress: (newNames) => {
             currentNames = mergeNameLists(currentNames, newNames);
             renderCloud(currentNames, surname);
-            updateGenerationStatus(currentNames.length, CONFIG.NAMES_COUNT, '正在补齐解析');
+            updateGenerationStatus(currentNames.length, AI.getConfig().NAMES_COUNT, '正在补齐解析');
           },
         });
 
         currentNames = mergeNameLists(currentNames, names);
         renderCloud(currentNames, surname);
-        updateGenerationStatus(currentNames.length, CONFIG.NAMES_COUNT, '生成完成');
+        updateGenerationStatus(currentNames.length, AI.getConfig().NAMES_COUNT, '生成完成');
         showToast(`✨ 生成了 ${names.length} 个名字`);
       } catch (err) {
         showToast('❌ ' + err.message);
-        updateGenerationStatus(currentNames.length, CONFIG.NAMES_COUNT, '生成失败，请重试');
+        updateGenerationStatus(currentNames.length, AI.getConfig().NAMES_COUNT, '生成失败，请重试');
       } finally {
         btn.disabled = false;
         btn.textContent = '生成名字';
@@ -1113,7 +1064,7 @@
       const titleEl = document.getElementById('statusTitle');
       const countEl = document.getElementById('statusCount');
       const bar = document.getElementById('progressBar');
-      const safeTotal = total || CONFIG.NAMES_COUNT;
+      const safeTotal = total || AI.getConfig().NAMES_COUNT;
       const percent = Math.min(100, Math.round((count / safeTotal) * 100));
 
       status.classList.add('active');
@@ -1132,10 +1083,9 @@
         merged.push(item);
       });
 
-      return merged.slice(0, CONFIG.NAMES_COUNT);
+      return merged.slice(0, AI.getConfig().NAMES_COUNT);
     }
 
-    // 确定性哈希排序：让大小名字自然错落，同时避免流式增量渲染时位置乱跳
     function stableOrderKey(text) {
       let hash = 2166136261;
       for (let i = 0; i < text.length; i++) {
@@ -1145,9 +1095,6 @@
       return hash >>> 0;
     }
 
-    // ============================================
-    // Render Word Cloud - Flex 网格布局
-    // ============================================
     function renderCloud(names, surname) {
       const container = document.getElementById('cloudWords');
       container.innerHTML = '';
@@ -1167,7 +1114,6 @@
       const minScore = Math.min(...names.map(n => Number(n.score) || 80));
       const range = maxScore - minScore || 1;
 
-      // 按确定性哈希打散顺序，避免流式到达时整体跳动
       const ordered = [...names].sort((a, b) => stableOrderKey(a.name) - stableOrderKey(b.name));
 
       ordered.forEach((item) => {
@@ -1201,9 +1147,6 @@
       return '#aeaeb2';
     }
 
-    // ============================================
-    // Modal
-    // ============================================
     function syncModalState() {
       if (!currentModalItem) return;
       const fullName = currentModalItem.fullName;
@@ -1236,7 +1179,6 @@
         styleTag.textContent = data.style;
         tagsContainer.appendChild(styleTag);
 
-        // 允许一键将不喜欢的风格加入或移出抛弃池
         const styleBtn = document.createElement('button');
         styleBtn.type = 'button';
         styleBtn.className = 'modal-tag-btn';
@@ -1290,7 +1232,6 @@
       document.getElementById('rewardModal').classList.remove('active');
     }
 
-    // 点击遮罩关闭
     document.getElementById('modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
@@ -1299,7 +1240,6 @@
       if (e.target === e.currentTarget) closeRewardModal();
     });
 
-    // ESC 关闭
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeModal();
@@ -1307,9 +1247,6 @@
       }
     });
 
-    // ============================================
-    // Favorite / Discard Actions（保持状态互斥与实时联动）
-    // ============================================
     function handleFav() {
       if (!currentModalItem) return;
       const fullName = currentModalItem.fullName;
@@ -1328,7 +1265,7 @@
         Storage.removeFavorite(fullName);
         showToast('已取消收藏');
       } else {
-        // 收藏时自动移出抛弃池，保证状态互斥
+
         if (Storage.isDiscarded(fullName)) {
           Storage.restoreName(fullName);
         }
@@ -1350,7 +1287,7 @@
         Storage.restoreName(fullName);
         showToast('已恢复');
       } else {
-        // 抛弃时自动移出收藏，保证状态互斥
+
         if (Storage.isFavorite(fullName)) {
           Storage.removeFavorite(fullName);
         }
@@ -1364,9 +1301,6 @@
       if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
     }
 
-    // ============================================
-    // Favorites Page（安全 DOM 渲染，杜绝 XSS）
-    // ============================================
     function renderFavorites() {
       const favs = Storage.getFavorites();
       const grid = document.getElementById('favGrid');
@@ -1441,9 +1375,6 @@
       showToast('已移除');
     }
 
-    // ============================================
-    // Discarded Page（安全 DOM 渲染，杜绝 XSS）
-    // ============================================
     function createSectionHeading(text, marginTop = false) {
       const heading = document.createElement('div');
       heading.style.gridColumn = '1 / -1';
@@ -1533,9 +1464,6 @@
       showToast('已恢复风格：' + style);
     }
 
-    // ============================================
-    // Init - 页面加载时预渲染
-    // ============================================
     document.addEventListener('DOMContentLoaded', () => {
       renderFavorites();
       renderDiscarded();

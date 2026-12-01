@@ -1,8 +1,3 @@
-// ============================================
-// 服务端输入校验与 Prompt 构建模块
-// 将 Prompt 固定在服务端，防止被当作通用大模型代理盗刷
-// ============================================
-
 export const ALLOWED_GENDERS = new Set(['通用', '男孩', '女孩']);
 
 export const ALLOWED_STYLES = new Set([
@@ -10,7 +5,6 @@ export const ALLOWED_STYLES = new Set([
   '简约', '诗意', '温婉', '豪迈', '清新',
 ]);
 
-// 常见单字姓氏提示（避免名字首字听起来像另一个姓）
 const COMMON_SURNAMES_HINT = [
   '王','李','张','刘','陈','杨','赵','黄','周','吴','徐','孙','马','胡','朱','郭','何','林','罗','高',
   '梁','郑','谢','宋','唐','韩','曹','许','邓','冯','萧','程','蔡','彭','潘','袁','于','董','余','苏',
@@ -18,7 +12,6 @@ const COMMON_SURNAMES_HINT = [
   '姚','方','金','邱','夏','谭','韦','贾','邹','石','熊','孟','秦','阎','薛','侯','雷','白','龙','段',
 ];
 
-// 仅保留中文汉字，彻底阻断提示词注入字符
 function keepChineseOnly(text, maxLength) {
   if (typeof text !== 'string') return '';
   const cleaned = text.replace(/[^\u4e00-\u9fa5]/g, '');
@@ -41,9 +34,6 @@ function sanitizeNameList(list, maxItems, maxCharsPerItem) {
   return result;
 }
 
-/**
- * 清洗并校验前端传来的取名参数
- */
 export function sanitizeGeneratePayload(body = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw new Error('请求体必须为 JSON 对象');
@@ -76,9 +66,6 @@ export function sanitizeGeneratePayload(body = {}) {
   };
 }
 
-/**
- * 在服务端安全构建取名专用 messages
- */
 export function buildNamingMessages(payload) {
   const availableStyles = [...ALLOWED_STYLES].filter(
     (style) => !payload.excludedStyles.includes(style)

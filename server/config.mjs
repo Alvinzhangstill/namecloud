@@ -1,8 +1,3 @@
-// ============================================
-// 服务端配置加载模块（零第三方依赖）
-// 优先读取系统环境变量，其次读取同目录下的 .env 文件
-// ============================================
-
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,9 +5,6 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ENV_PATH = join(__dirname, '.env');
 
-/**
- * 解析简单的 .env 文件格式（支持注释、单双引号包裹）
- */
 export function parseEnvContent(content) {
   const result = {};
   for (const rawLine of content.split(/\r?\n/)) {
@@ -36,9 +28,6 @@ export function parseEnvContent(content) {
   return result;
 }
 
-/**
- * 读取 .env 文件但不覆盖已存在的系统环境变量
- */
 export function loadEnvFile(envPath = DEFAULT_ENV_PATH) {
   if (!existsSync(envPath)) return {};
   const content = readFileSync(envPath, 'utf8');
@@ -58,19 +47,13 @@ function parsePositiveInt(raw, fallback) {
   return Number.isFinite(num) && num > 0 ? num : fallback;
 }
 
-/**
- * 加载最终生效的服务端配置
- */
 export function loadConfig(overrides = {}, envPath = DEFAULT_ENV_PATH) {
   const fileEnv = loadEnvFile(envPath);
   const env = { ...fileEnv, ...process.env };
 
   const defaultOrigins = [
-    'https://alvinzhangstill.github.io',
     'http://localhost:8787',
     'http://127.0.0.1:8787',
-    'http://localhost:8080',
-    'http://127.0.0.1:8080',
   ];
 
   const base = {

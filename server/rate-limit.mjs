@@ -1,10 +1,4 @@
-// ============================================
-// 轻量级内存限流模块（按客户端 IP 限制分钟频次与每日总额度）
-// 保护 1 元产品和公网接口不被脚本盗刷
-// ============================================
-
 function getBeijingDateKey(nowMs) {
-  // 使用东八区自然日重置每日额度
   const bj = new Date(nowMs + 8 * 60 * 60 * 1000);
   return bj.toISOString().slice(0, 10);
 }
@@ -43,7 +37,6 @@ export function createRateLimiter({
         buckets.set(clientKey, entry);
       }
 
-      // 清理 60 秒之前的记录
       entry.minuteTimestamps = entry.minuteTimestamps.filter(
         (ts) => currentMs - ts < 60_000
       );

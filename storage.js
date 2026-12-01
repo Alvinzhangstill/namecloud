@@ -1,8 +1,3 @@
-// ============================================
-// 存储管理 - localStorage 安全封装
-// ============================================
-
-// 常见中文姓氏「全量版」
 const COMMON_SURNAMES = new Set([
   '王','李','张','刘','陈','杨','赵','黄','周','吴','徐','孙','马','胡','朱','郭','何','林','罗','高',
   '梁','郑','谢','宋','唐','韩','曹','许','邓','冯','萧','程','蔡','彭','潘','袁','于','董','余','苏',
@@ -14,7 +9,6 @@ const COMMON_SURNAMES = new Set([
   '欧阳','司马','上官','诸葛','东方','皇甫','尉迟','令狐','慕容','公孙',
 ]);
 
-// 强姓氏列表（几乎只用作姓氏，极少用于名字的字符，用于后处理过滤）
 const STRONG_SURNAMES = new Set([
   '张','李','王','刘','陈','杨','赵','黄','周','吴','徐','孙','马','胡','朱','郭','何','罗','郑',
   '谢','韩','曹','许','邓','冯','程','蔡','彭','潘','董','苏','吕','魏','蒋','沈','范','傅','戴',
@@ -29,7 +23,6 @@ function readJSON(key, fallback) {
     const parsed = JSON.parse(raw);
     return parsed ?? fallback;
   } catch (err) {
-    console.warn(`读取本地存储 ${key} 失败，已使用默认值:`, err);
     return fallback;
   }
 }
@@ -39,13 +32,11 @@ function writeJSON(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
     return true;
   } catch (err) {
-    console.warn(`写入本地存储 ${key} 失败:`, err);
     return false;
   }
 }
 
 const Storage = {
-  // ---------- 历史记录（完整姓名，用于去重） ----------
   getHistory() {
     const list = readJSON('name_history', []);
     return Array.isArray(list) ? list : [];
@@ -55,14 +46,12 @@ const Storage = {
     names.forEach((n) => {
       if (n && !history.includes(n)) history.push(n);
     });
-    // 只保留最近 500 条，防止 localStorage 膨胀
     writeJSON('name_history', history.length > 500 ? history.slice(-500) : history);
   },
   isInHistory(name) {
     return this.getHistory().includes(name);
   },
 
-  // ---------- Given-name 历史（不含姓氏，用于跨姓氏去重） ----------
   getGivenNameHistory() {
     const list = readJSON('name_given_history', []);
     return Array.isArray(list) ? list : [];
@@ -78,7 +67,6 @@ const Storage = {
     return this.getGivenNameHistory().includes(givenName);
   },
 
-  // ---------- 姓氏相关工具 ----------
   isStrongSurname(char) {
     return STRONG_SURNAMES.has(char);
   },
@@ -86,19 +74,17 @@ const Storage = {
     return COMMON_SURNAMES;
   },
 
-  // ---------- 我的仓库（收藏） ----------
   getFavorites() {
     const list = readJSON('name_favorites', []);
     return Array.isArray(list) ? list : [];
   },
   addFavorite(nameData) {
     const favorites = this.getFavorites();
-    // 避免重复收藏
     if (favorites.some((f) => f.name === nameData.name)) return false;
     favorites.push({
       ...nameData,
       collectedAt: new Date().toISOString(),
-      personalScore: 0, // 用户自行打分，0 表示未打分
+      personalScore: 0,
     });
     writeJSON('name_favorites', favorites);
     return true;
@@ -119,7 +105,6 @@ const Storage = {
     return this.getFavorites().some((f) => f.name === name);
   },
 
-  // ---------- 抛弃池 ----------
   getDiscarded() {
     const data = readJSON('name_discarded', { names: [], styles: [] });
     return {
