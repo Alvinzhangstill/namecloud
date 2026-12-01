@@ -122,5 +122,24 @@
         return true;
       });
     },
+
+    alignPinyinToChars(fullName, pinyin) {
+      const chars = [...String(fullName || '')];
+      const syllables = String(pinyin || '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+
+      if (chars.length === 0) return [];
+      if (syllables.length === 0 || syllables.length > chars.length) {
+        return chars.map((ch) => ({ ch, py: '' }));
+      }
+
+      const offset = chars.length - syllables.length;
+      return chars.map((ch, idx) => ({
+        ch,
+        py: idx >= offset ? syllables[idx - offset] : '',
+      }));
+    },
   };
 });

@@ -94,3 +94,28 @@ test('enforces avoidChars, nameLength, and fixedChar position rules', () => {
   });
   assert.deepEqual(filteredSingle.map((item) => item.name), ['澄']);
 });
+
+test('aligns pinyin syllables to given-name characters while leaving surname empty', () => {
+  assert.deepEqual(NameEngine.alignPinyinToChars('张南乔', 'nán qiáo'), [
+    { ch: '张', py: '' },
+    { ch: '南', py: 'nán' },
+    { ch: '乔', py: 'qiáo' },
+  ]);
+
+  assert.deepEqual(NameEngine.alignPinyinToChars('欧阳禾秋', 'hé qiū'), [
+    { ch: '欧', py: '' },
+    { ch: '阳', py: '' },
+    { ch: '禾', py: 'hé' },
+    { ch: '秋', py: 'qiū' },
+  ]);
+
+  assert.deepEqual(NameEngine.alignPinyinToChars('南乔', 'nán qiáo'), [
+    { ch: '南', py: 'nán' },
+    { ch: '乔', py: 'qiáo' },
+  ]);
+
+  assert.deepEqual(NameEngine.alignPinyinToChars('张澄', 'chéng'), [
+    { ch: '张', py: '' },
+    { ch: '澄', py: 'chéng' },
+  ]);
+});
