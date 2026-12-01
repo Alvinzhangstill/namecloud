@@ -3,7 +3,12 @@ export const ALLOWED_GENDERS = new Set(['通用', '男孩', '女孩']);
 export const ALLOWED_STYLES = new Set([
   '文雅', '大气', '现代', '古典', '自然',
   '简约', '诗意', '温婉', '豪迈', '清新',
+  '诗经', '楚辞', '唐诗宋词',
 ]);
+
+export const ALLOWED_SEASONS = new Set(['春', '夏', '秋', '冬']);
+
+export const ALLOWED_FIXED_POSITIONS = new Set(['start', 'end']);
 
 const COMMON_SURNAMES_HINT = [
   '王','李','张','刘','陈','杨','赵','黄','周','吴','徐','孙','马','胡','朱','郭','何','林','罗','高',
@@ -12,10 +17,26 @@ const COMMON_SURNAMES_HINT = [
   '姚','方','金','邱','夏','谭','韦','贾','邹','石','熊','孟','秦','阎','薛','侯','雷','白','龙','段',
 ];
 
+const SEASON_IMAGERY = {
+  春: '春季意象（如新芽、清风、和煦、明媚、兰蕙）',
+  夏: '夏季意象（如清荷、繁星、碧水、朗照、长夏）',
+  秋: '秋季意象（如清秋、明月、桂香、澄澈、云阔）',
+  冬: '冬季意象（如瑞雪、松柏、暖阳、霁色、清晏）',
+};
+
 function keepChineseOnly(text, maxLength) {
   if (typeof text !== 'string') return '';
   const cleaned = text.replace(/[^\u4e00-\u9fa5]/g, '');
   return cleaned.slice(0, maxLength);
+}
+
+function sanitizeWish(text) {
+  if (typeof text !== 'string') return '';
+  return text
+    .replace(/[^\u4e00-\u9fa5，。、！？\s]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 30);
 }
 
 function sanitizeNameList(list, maxItems, maxCharsPerItem) {
@@ -53,6 +74,27 @@ export function sanitizeGeneratePayload(body = {}) {
     ? [...new Set(body.excludedStyles.filter((s) => ALLOWED_STYLES.has(s)))]
     : [];
 
+  const preferredStyles = Array.isArray(body.preferredStyles)
+    ? [...new Set(body.preferredStyles.filter((s) => ALLOWED_STYLES.has(s) && !excludedStyles.includes(s)))].slice(0, 4)
+    : [];
+
+  const rawMonth = Number.parseInt(String(body.birthMonth ?? ''), 10);
+  const birthMonth = Number.isFinite(rawMonth) && rawMonth >= 1 && rawMonth <= 12
+    ? rawMonth
+    : null;
+
+  const birthSeason = ALLOWED_SEASONS.has(body.birthSeason) ? body.birthSeason : '';
+
+  const rawLength = Number.parseInt(String(body.nameLength ?? 2), 10);
+  const nameLength = rawLength === 1 ? 1 : 2;
+
+  const fixedChar = nameLength === 2 ? keepChineseOnly(body.fixedChar || '', 1) : '';
+  const fixedPosition = ALLOWED_FIXED_POSITIONS.has(body.fixedPosition)
+    ? body.fixedPosition
+    : 'start';
+
+  const avoidChars = [...new Set([...keepChineseOnly(body.avoidChars || '', 6)])].join('');
+  const wish = sanitizeWish(body.wish || '');
   const stream = body.stream !== false;
 
   return {
@@ -62,23 +104,43 @@ export function sanitizeGeneratePayload(body = {}) {
     excludedNames,
     excludedGivenNames,
     excludedStyles,
+    preferredStyles,
+    birthSeason,
+    birthMonth,
+    nameLength,
+    fixedChar,
+    fixedPosition,
+    avoidChars,
+    wish,
     stream,
   };
+}
+
+function inferSeasonFromMonth(month) {
+  if (!month) return '';
+  if (month >= 3 && month <= 5) return '春';
+  if (month >= 6 && month <= 8) return '夏';
+  if (month >= 9 && month <= 11) return '秋';
+  return '冬';
 }
 
 export function buildNamingMessages(payload) {
   const availableStyles = [...ALLOWED_STYLES].filter(
     (style) => !payload.excludedStyles.includes(style)
   );
-  const styleText = availableStyles.length > 0
-    ? availableStyles.join('/')
-    : [...ALLOWED_STYLES].join('/');
+  const stylePool = payload.preferredStyles.length > 0
+    ? payload.preferredStyles
+    : (availableStyles.length > 0 ? availableStyles : [...ALLOWED_STYLES]);
+
+  const sampleName = payload.nameLength === 1
+    ? '{"name":"澄","pinyin":"chéng","charAnalysis":"澄：清澈明净，心境澄明","meaning":"清澈透亮，明辨笃行","gender":"通用","style":"清新","poem":"出自《岳阳楼记》","score":92}'
+    : '{"name":"安澜","pinyin":"ān lán","charAnalysis":"安：平安；澜：波澜","meaning":"波澜不惊，安然自若","gender":"通用","style":"文雅","poem":"出自《岳阳楼记》","score":92}';
 
   const lines = [
-    `请生成 ${payload.count} 个中文名字，不含姓氏，每个名字2个字。`,
+    `请生成 ${payload.count} 个中文名字，不含姓氏，每个名字严格为 ${payload.nameLength} 个字。`,
     '返回严格 JSON，不要 Markdown 代码块，不要任何多余解释。',
-    '格式：{"names":[{"name":"安澜","charAnalysis":"安：平安；澜：波澜","meaning":"波澜不惊，安然自若","gender":"通用","style":"文雅","poem":"出自《岳阳楼记》","score":92}]}',
-    `要求：寓意积极健康、朗朗上口，评分 60-99，风格仅从 ${styleText} 中选，性别为男孩/女孩/通用。`,
+    `格式：{"names":[${sampleName}]}`,
+    `要求：pinyin 为该名字的带声调拼音（仅名字部分），寓意积极健康、朗朗上口，评分 60-99，风格从 ${stylePool.join('/')} 中选，性别为男孩/女孩/通用。`,
     `名字首字尽量避免常见姓氏：${COMMON_SURNAMES_HINT.join('、')}。`,
   ];
 
@@ -88,11 +150,31 @@ export function buildNamingMessages(payload) {
   if (payload.gender && payload.gender !== '通用') {
     lines.push(`性别倾向：${payload.gender}。`);
   }
+  if (payload.preferredStyles.length > 0) {
+    lines.push(`重点契合以下风格：${payload.preferredStyles.join('、')}。`);
+  }
+  if (payload.fixedChar && payload.nameLength === 2) {
+    const posLabel = payload.fixedPosition === 'end' ? '尾字（第二个字）' : '首字（第一个字）';
+    lines.push(`固定辈分字要求：每个名字的${posLabel}必须为“${payload.fixedChar}”。`);
+  }
+  if (payload.avoidChars) {
+    lines.push(`避讳字要求：名字中绝对不能出现以下任何字：${[...payload.avoidChars].join('、')}。`);
+  }
+
+  const effectiveSeason = payload.birthSeason || inferSeasonFromMonth(payload.birthMonth);
+  if (payload.birthMonth || effectiveSeason) {
+    const monthPart = payload.birthMonth ? `${payload.birthMonth}月出生，` : '';
+    const seasonPart = effectiveSeason ? SEASON_IMAGERY[effectiveSeason] : '';
+    lines.push(`自然时节灵感：${monthPart}可适度融入${seasonPart}，自然雅致，切忌生硬拼凑。`);
+  }
+  if (payload.wish) {
+    lines.push(`父母寄托与期许：${payload.wish}。`);
+  }
   if (payload.excludedNames.length > 0) {
     lines.push(`以下完整姓名已出现或被排除，勿重复：${payload.excludedNames.join('、')}。`);
   }
   if (payload.excludedGivenNames.length > 0) {
-    lines.push(`以下双字名已用过，勿重复：${payload.excludedGivenNames.join('、')}。`);
+    lines.push(`以下名字已用过，勿重复：${payload.excludedGivenNames.join('、')}。`);
   }
   if (payload.excludedStyles.length > 0) {
     lines.push(`以下风格已被用户排除，请勿生成：${payload.excludedStyles.join('、')}。`);
