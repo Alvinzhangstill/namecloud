@@ -6,10 +6,13 @@ function getBeijingDateKey(nowMs) {
 export function createRateLimiter({
   perMinute = 6,
   perDay = 40,
+  globalPerDay = 1500,
   now = () => Date.now(),
   maxEntries = 10000,
 } = {}) {
   const buckets = new Map();
+  let globalDayKey = getBeijingDateKey(now());
+  let globalDayCount = 0;
 
   function cleanup(currentMs, todayKey) {
     if (buckets.size <= maxEntries) return;
@@ -25,6 +28,22 @@ export function createRateLimiter({
       const currentMs = now();
       const todayKey = getBeijingDateKey(currentMs);
       cleanup(currentMs, todayKey);
+
+      if (globalDayKey !== todayKey) {
+        globalDayKey = todayKey;
+        globalDayCount = 0;
+      }
+
+      if (globalDayCount >= globalPerDay) {
+        return {
+          allowed: false,
+          status: 429,
+          retryAfterSec: 3600,
+          remainingDay: 0,
+          globalRemaining: 0,
+          message: '今日全站灵感额度已用完，明天再来吧',
+        };
+      }
 
       let entry = buckets.get(clientKey);
       if (!entry) {
@@ -56,6 +75,7 @@ export function createRateLimiter({
           status: 429,
           retryAfterSec,
           remainingDay: Math.max(0, perDay - entry.dayCount),
+          globalRemaining: Math.max(0, globalPerDay - globalDayCount),
           message: `请求太频繁，请 ${retryAfterSec} 秒后再试`,
         };
       }
@@ -66,18 +86,21 @@ export function createRateLimiter({
           status: 429,
           retryAfterSec: 3600,
           remainingDay: 0,
+          globalRemaining: Math.max(0, globalPerDay - globalDayCount),
           message: '今日免费生成次数已达上限，明天再来吧',
         };
       }
 
       entry.minuteTimestamps.push(currentMs);
       entry.dayCount += 1;
+      globalDayCount += 1;
 
       return {
         allowed: true,
         status: 200,
         retryAfterSec: 0,
         remainingDay: Math.max(0, perDay - entry.dayCount),
+        globalRemaining: Math.max(0, globalPerDay - globalDayCount),
       };
     },
   };

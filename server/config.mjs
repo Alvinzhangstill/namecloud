@@ -65,6 +65,7 @@ export function loadConfig(overrides = {}, envPath = DEFAULT_ENV_PATH) {
     allowedOrigins: parseList(env.ALLOWED_ORIGINS, defaultOrigins),
     rateLimitPerMinute: parsePositiveInt(env.RATE_LIMIT_PER_MINUTE, 6),
     rateLimitPerDay: parsePositiveInt(env.RATE_LIMIT_PER_DAY, 40),
+    globalRateLimitPerDay: parsePositiveInt(env.GLOBAL_RATE_LIMIT_PER_DAY, 1500),
     trustProxy: env.TRUST_PROXY === 'true',
     serveStatic: env.SERVE_STATIC === 'true',
     requestTimeoutMs: parsePositiveInt(env.REQUEST_TIMEOUT_MS, 45000),

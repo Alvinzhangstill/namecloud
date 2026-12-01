@@ -12,6 +12,7 @@ const PROJECT_ROOT = resolve(__dirname, '..');
 
 const STATIC_ALLOWLIST = new Set([
   '/index.html',
+  '/favicon.svg',
   '/storage.js',
   '/name-engine.js',
   '/ai.js',
@@ -25,6 +26,7 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.png': 'image/png',
@@ -120,6 +122,7 @@ export function createAppServer(configOverrides = {}, deps = {}) {
   const limiter = deps.limiter || createRateLimiter({
     perMinute: config.rateLimitPerMinute,
     perDay: config.rateLimitPerDay,
+    globalPerDay: config.globalRateLimitPerDay,
   });
 
   const server = http.createServer(async (req, res) => {
@@ -143,6 +146,7 @@ export function createAppServer(configOverrides = {}, deps = {}) {
         sendJson(res, 200, {
           ok: true,
           service: 'namecloud-api',
+          version: '2.0.0',
           keyConfigured: Boolean(config.deepseekApiKey),
           timestamp: new Date().toISOString(),
         });
@@ -201,7 +205,7 @@ export function createAppServer(configOverrides = {}, deps = {}) {
             model: config.deepseekModel,
             messages,
             temperature: 0.78,
-            max_tokens: 3072,
+            max_tokens: 3400,
             stream: payload.stream,
           };
 

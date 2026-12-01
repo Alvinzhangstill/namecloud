@@ -1,293 +1,632 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="auto">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NameCloud · 取名</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="NameCloud 极简中文取名工具，支持流式灵感词云、诗词典故解析、拼音注音、偏好筛选与高清分享卡片">
+  <meta name="theme-color" content="#f2f4f9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>NameCloud · 灵感取名</title>
   <style>
-    
     *, *::before, *::after {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
     }
 
     :root {
-      --bg: #f2f2f7;
-      --card-bg: #ffffff;
-      --card-border: rgba(0,0,0,0.05);
-      --text-primary: #1d1d1f;
-      --text-secondary: #86868b;
-      --text-tertiary: #aeaeb2;
-      --accent: #0071e3;
-      --accent-hover: #0060c0;
+      --bg-base: #f2f4f9;
+      --bg-mesh-1: rgba(10, 132, 255, 0.11);
+      --bg-mesh-2: rgba(175, 130, 255, 0.10);
+      --bg-mesh-3: rgba(255, 196, 120, 0.10);
+      --surface: #ffffff;
+      --surface-subtle: #f5f6fa;
+      --surface-hover: #eceef5;
+      --border: rgba(15, 23, 42, 0.07);
+      --border-strong: rgba(15, 23, 42, 0.12);
+      --text-primary: #14161a;
+      --text-secondary: #636773;
+      --text-tertiary: #969ba8;
+      --accent: #007aff;
+      --accent-hover: #0066d6;
+      --accent-soft: rgba(0, 122, 255, 0.11);
+      --gold: #a66f14;
+      --gold-soft: rgba(217, 164, 65, 0.16);
+      --green: #28a745;
+      --green-soft: rgba(40, 167, 69, 0.13);
       --red: #ff3b30;
+      --red-soft: rgba(255, 59, 48, 0.11);
       --orange: #ff9500;
-      --green: #34c759;
-      --separator: rgba(60,60,67,0.08);
-      --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
-      --shadow-md: 0 2px 8px rgba(0,0,0,0.06);
-      --shadow-lg: 0 8px 24px rgba(0,0,0,0.10);
-      --radius-sm: 8px;
-      --radius-md: 12px;
-      --radius-lg: 20px;
+      --glass-bg: rgba(255, 255, 255, 0.64);
+      --glass-border: rgba(255, 255, 255, 0.78);
+      --glass-ring: rgba(15, 23, 42, 0.08);
+      --glass-highlight: rgba(255, 255, 255, 0.88);
+      --glass-shadow: 0 10px 32px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --card-shadow: 0 2px 10px rgba(15, 23, 42, 0.045);
+      --sheet-shadow: 0 20px 56px rgba(15, 23, 42, 0.18);
       --font-cn: 'Songti SC', 'STSong', 'Noto Serif SC', 'PingFang SC', serif;
-      --font-en: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+      --font-ui: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Helvetica Neue', sans-serif;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root[data-theme="auto"] {
+        --bg-base: #0b0d12;
+        --bg-mesh-1: rgba(10, 132, 255, 0.18);
+        --bg-mesh-2: rgba(140, 92, 255, 0.14);
+        --bg-mesh-3: rgba(255, 168, 76, 0.09);
+        --surface: #161922;
+        --surface-subtle: #1e222e;
+        --surface-hover: #262b3a;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.15);
+        --text-primary: #f2f4f8;
+        --text-secondary: #a0a6b5;
+        --text-tertiary: #6d7382;
+        --accent: #0a84ff;
+        --accent-hover: #3399ff;
+        --accent-soft: rgba(10, 132, 255, 0.18);
+        --gold: #f0be5b;
+        --gold-soft: rgba(240, 190, 91, 0.16);
+        --green: #32d74b;
+        --green-soft: rgba(50, 215, 75, 0.16);
+        --red: #ff453a;
+        --red-soft: rgba(255, 69, 58, 0.16);
+        --orange: #ff9f0a;
+        --glass-bg: rgba(28, 32, 44, 0.66);
+        --glass-border: rgba(255, 255, 255, 0.16);
+        --glass-ring: rgba(0, 0, 0, 0.35);
+        --glass-highlight: rgba(255, 255, 255, 0.18);
+        --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.25);
+        --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+        --sheet-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      --bg-base: #0b0d12;
+      --bg-mesh-1: rgba(10, 132, 255, 0.18);
+      --bg-mesh-2: rgba(140, 92, 255, 0.14);
+      --bg-mesh-3: rgba(255, 168, 76, 0.09);
+      --surface: #161922;
+      --surface-subtle: #1e222e;
+      --surface-hover: #262b3a;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text-primary: #f2f4f8;
+      --text-secondary: #a0a6b5;
+      --text-tertiary: #6d7382;
+      --accent: #0a84ff;
+      --accent-hover: #3399ff;
+      --accent-soft: rgba(10, 132, 255, 0.18);
+      --gold: #f0be5b;
+      --gold-soft: rgba(240, 190, 91, 0.16);
+      --green: #32d74b;
+      --green-soft: rgba(50, 215, 75, 0.16);
+      --red: #ff453a;
+      --red-soft: rgba(255, 69, 58, 0.16);
+      --orange: #ff9f0a;
+      --glass-bg: rgba(28, 32, 44, 0.66);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-ring: rgba(0, 0, 0, 0.35);
+      --glass-highlight: rgba(255, 255, 255, 0.18);
+      --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.42), 0 2px 8px rgba(0, 0, 0, 0.25);
+      --card-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+      --sheet-shadow: 0 24px 64px rgba(0, 0, 0, 0.56);
+    }
+
+    html {
+      background: var(--bg-base);
     }
 
     body {
-      font-family: var(--font-en);
-      background: var(--bg);
+      font-family: var(--font-ui);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(60% 42% at 12% 4%, var(--bg-mesh-1), transparent 70%),
+        radial-gradient(50% 40% at 88% 8%, var(--bg-mesh-2), transparent 72%),
+        radial-gradient(55% 45% at 50% 96%, var(--bg-mesh-3), transparent 72%);
+      background-attachment: fixed;
       color: var(--text-primary);
       min-height: 100vh;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
 
-    
-    nav {
+    .liquid-glass {
+      background: var(--glass-bg);
+      backdrop-filter: saturate(200%) blur(26px);
+      -webkit-backdrop-filter: saturate(200%) blur(26px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        var(--glass-shadow),
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 0 0.5px var(--glass-ring);
+    }
+
+    .top-bar {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, calc(100% - 24px));
+      height: 52px;
+      padding: 0 10px 0 18px;
+      border-radius: 999px;
       z-index: 100;
-      background: rgba(242,242,247,0.72);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--separator);
-      padding: 0 24px;
-      height: 48px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
     }
 
-    .nav-brand {
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       font-family: var(--font-cn);
       font-size: 18px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-primary);
-      letter-spacing: 1px;
+      letter-spacing: 0.5px;
+      user-select: none;
+      white-space: nowrap;
     }
 
-    .nav-brand span {
+    .brand-icon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand span {
       color: var(--accent);
     }
 
-    .nav-links {
+    .desktop-tabs {
       display: flex;
-      gap: 4px;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(120, 120, 134, 0.11);
     }
 
-    .nav-links button {
-      background: none;
+    .desktop-tabs button {
       border: none;
+      background: transparent;
       padding: 6px 14px;
-      border-radius: 20px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: var(--font-ui);
     }
 
-    .nav-links button:hover {
-      background: rgba(0,0,0,0.05);
+    .desktop-tabs button:hover {
       color: var(--text-primary);
     }
 
-    .nav-links button.active {
-      background: var(--accent);
-      color: white;
+    .desktop-tabs button.active {
+      background: var(--surface);
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
     }
 
-    .nav-links button.nav-reward-btn {
-      color: #a66f14;
-      background: rgba(217,164,65,0.14);
-      margin-left: 4px;
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
-    .nav-links button.nav-reward-btn:hover {
-      background: rgba(217,164,65,0.24);
-      color: #8a5a0c;
+    .icon-pill-btn {
+      height: 34px;
+      min-width: 34px;
+      padding: 0 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+      font-family: var(--font-ui);
     }
 
-    
+    .icon-pill-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .icon-pill-btn:active {
+      transform: scale(0.95);
+    }
+
+    .reward-pill-btn {
+      border-color: transparent;
+      background: var(--gold-soft);
+      color: var(--gold);
+      padding: 0 13px;
+    }
+
+    .reward-pill-btn:hover {
+      background: rgba(217, 164, 65, 0.26);
+      color: var(--gold);
+    }
+
     .container {
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
-      padding: 72px 24px 48px;
+      padding: calc(88px + env(safe-area-inset-top)) 20px 44px;
     }
 
-    
+    .page {
+      display: none;
+      animation: pageFade 0.22s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes pageFade {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .hero {
       text-align: center;
-      padding: 40px 0 32px;
+      padding: 26px 0 24px;
     }
 
     .hero h1 {
       font-family: var(--font-cn);
-      font-size: 42px;
+      font-size: 40px;
       font-weight: 700;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
       margin-bottom: 8px;
     }
 
     .hero p {
-      font-size: 16px;
+      font-size: 15px;
       color: var(--text-secondary);
       line-height: 1.6;
-      max-width: 420px;
-      margin: 0 auto;
     }
 
-    
-    .input-section {
-      display: flex;
-      justify-content: center;
-      gap: 12px;
-      margin-bottom: 28px;
-      flex-wrap: wrap;
-    }
-
-    .input-group {
+    .control-bar {
       display: flex;
       align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .input-pill {
+      display: inline-flex;
+      align-items: center;
       gap: 8px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 24px;
-      padding: 0 14px;
-      backdrop-filter: blur(10px);
-      transition: all 0.2s;
+      height: 46px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0 16px;
+      box-shadow: var(--card-shadow);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
 
-    .input-group:focus-within {
+    .input-pill:focus-within {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0,113,227,0.15);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    .input-group label {
+    .input-pill label {
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-secondary);
       white-space: nowrap;
     }
 
-    .input-group input {
+    .input-pill input {
       border: none;
       background: none;
-      padding: 10px 0;
+      outline: none;
       font-size: 15px;
       font-family: var(--font-cn);
-      outline: none;
-      width: 100px;
       color: var(--text-primary);
+      width: 82px;
     }
 
-    .input-group input::placeholder {
+    .input-pill input::placeholder {
       color: var(--text-tertiary);
     }
 
-    .gender-options {
+    .segmented {
       display: inline-grid;
       grid-template-columns: repeat(3, minmax(46px, 1fr));
       gap: 2px;
       padding: 3px;
-      background: rgba(120,120,128,0.12);
-      border-radius: 18px;
+      background: var(--surface-subtle);
+      border-radius: 999px;
     }
 
-    .gender-btn {
+    .segmented-2 {
+      grid-template-columns: repeat(2, minmax(54px, 1fr));
+    }
+
+    .seg-btn {
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      min-height: 28px;
-      padding: 0 10px;
-      border-radius: 15px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
-      font-family: var(--font-en);
+      font-family: var(--font-ui);
       cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      transition: all 0.18s ease;
+      white-space: nowrap;
     }
 
-    .gender-btn:hover {
+    .seg-btn:hover {
       color: var(--text-primary);
     }
 
-    .gender-btn.active {
-      background: #fff;
+    .seg-btn.active {
+      background: var(--surface);
       color: var(--text-primary);
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.10);
     }
 
     .btn-primary {
-      min-height: 44px;
+      height: 46px;
       border: none;
-      border-radius: 24px;
-      padding: 0 24px;
-      background: var(--accent);
-      color: #fff;
+      border-radius: 999px;
+      padding: 0 26px;
+      background: linear-gradient(180deg, #1b8cff 0%, var(--accent) 100%);
+      color: #ffffff;
       font-size: 15px;
       font-weight: 700;
-      font-family: var(--font-en);
+      font-family: var(--font-ui);
       cursor: pointer;
-      box-shadow: 0 8px 20px rgba(0,113,227,0.18);
-      transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+      box-shadow: 0 8px 22px rgba(0, 122, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+      white-space: nowrap;
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      filter: brightness(1.04);
       transform: translateY(-1px);
-      box-shadow: 0 10px 24px rgba(0,113,227,0.24);
+      box-shadow: 0 10px 26px rgba(0, 122, 255, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
     }
 
     .btn-primary:disabled {
       cursor: default;
-      opacity: 0.68;
+      opacity: 0.65;
       transform: none;
       box-shadow: none;
     }
 
-    
-    .loading {
-      display: none;
-      text-align: center;
-      padding: 60px 0;
+    .adv-toggle-row {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
     }
 
-    .loading.active {
+    .adv-toggle-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      height: 32px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--card-shadow);
+      transition: all 0.2s ease;
+    }
+
+    .adv-toggle-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .adv-toggle-btn.has-active {
+      border-color: rgba(0, 122, 255, 0.32);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .adv-chevron {
+      width: 12px;
+      height: 12px;
+      transition: transform 0.22s ease;
+    }
+
+    .adv-toggle-btn[aria-expanded="true"] .adv-chevron {
+      transform: rotate(180deg);
+    }
+
+    .adv-panel {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--card-shadow);
+      animation: pageFade 0.2s ease;
+    }
+
+    .adv-panel.open {
       display: block;
     }
 
-    .loading-spinner {
-      width: 32px;
-      height: 32px;
-      border: 3px solid var(--card-border);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 16px;
+    .adv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .adv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .loading p {
+    .adv-field.full {
+      grid-column: 1 / -1;
+    }
+
+    .adv-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-secondary);
-      font-size: 14px;
+    }
+
+    .adv-sub {
+      font-weight: 500;
+      color: var(--text-tertiary);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      font-family: var(--font-ui);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .adv-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .adv-input, .adv-select {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-family: var(--font-ui);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .adv-input:focus, .adv-select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+
+    .adv-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
+    .adv-input.char-sm {
+      width: 64px;
+      text-align: center;
+      font-family: var(--font-cn);
+    }
+
+    .adv-input.w-full {
+      width: 100%;
+    }
+
+    .adv-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .text-btn {
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    .text-btn:hover {
+      background: var(--accent-soft);
+    }
+
+    .text-btn.danger {
+      color: var(--red);
+    }
+
+    .text-btn.danger:hover {
+      background: var(--red-soft);
     }
 
     .generation-status {
       display: none;
-      background: #fff;
-      border: 1px solid var(--card-border);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      box-shadow: var(--shadow-sm);
-      padding: 14px 16px;
-      margin-bottom: 16px;
+      box-shadow: var(--card-shadow);
+      padding: 13px 16px;
+      margin-bottom: 14px;
     }
 
     .generation-status.active {
@@ -299,47 +638,46 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .status-title {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 600;
       color: var(--text-primary);
     }
 
     .status-count {
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 12.5px;
+      font-weight: 700;
       color: var(--accent);
-      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .progress-track {
-      height: 7px;
-      background: rgba(0,113,227,0.10);
-      border-radius: 99px;
+      height: 6px;
+      background: var(--accent-soft);
+      border-radius: 999px;
       overflow: hidden;
     }
 
     .progress-bar {
       width: 0%;
       height: 100%;
-      background: var(--accent);
+      background: linear-gradient(90deg, #34a0ff, var(--accent));
       border-radius: inherit;
-      transition: width 0.25s ease;
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    
     .cloud-container {
       display: none;
       width: 100%;
-      min-height: 420px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      min-height: 390px;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 36px 32px;
-      box-shadow: var(--shadow-md);
+      padding: 32px 26px;
+      box-shadow: var(--card-shadow);
     }
 
     .cloud-container.active {
@@ -352,292 +690,178 @@
       justify-content: center;
       align-items: center;
       align-content: center;
-      gap: 12px 20px;
-      min-height: 440px;
+      gap: 14px 18px;
+      min-height: 326px;
       width: 100%;
     }
 
     .cloud-word {
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, color 0.2s ease, font-size 0.24s ease;
       font-family: var(--font-cn);
       white-space: nowrap;
       user-select: none;
-      padding: 6px 12px;
-      border-radius: 8px;
+      padding: 7px 14px;
+      border-radius: 14px;
       display: inline-block;
+      line-height: 1.25;
+      animation: wordPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes wordPop {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.90);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .cloud-word:hover {
-      transform: scale(1.15);
+      transform: scale(1.10);
       color: var(--accent) !important;
-      background: rgba(0,113,227,0.08);
+      background: var(--accent-soft);
+    }
+
+    .cloud-word:active {
+      transform: scale(0.98);
     }
 
     .cloud-word.is-fav {
-      background: rgba(52,199,89,0.12);
-      color: #1e7e34 !important;
+      background: var(--green-soft);
+      color: var(--green) !important;
     }
 
     .cloud-word.is-discarded {
       text-decoration: line-through;
-      opacity: 0.35 !important;
+      opacity: 0.32 !important;
     }
 
     .cloud-placeholder {
-      min-height: 280px;
+      min-height: 300px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 12px;
       color: var(--text-tertiary);
       font-size: 14px;
       text-align: center;
     }
 
-    
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.3);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
-    .modal {
-      background: white;
-      border-radius: var(--radius-lg);
-      max-width: 480px;
-      width: 100%;
-      padding: 28px 30px;
-      box-shadow: var(--shadow-lg);
-      animation: modalIn 0.25s cubic-bezier(0.22, 0.61, 0.36, 1);
-      position: relative;
-    }
-
-    @keyframes modalIn {
-      from {
-        opacity: 0;
-        transform: scale(0.95) translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
-
-    .modal-close {
-      position: absolute;
-      top: 16px;
-      right: 16px;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: var(--bg);
-      font-size: 18px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--text-secondary);
-      transition: all 0.2s;
-    }
-
-    .modal-close:hover {
-      background: #e8e8ed;
-    }
-
-    .modal-name {
-      font-family: var(--font-cn);
-      font-size: 36px;
-      font-weight: 700;
-      margin-bottom: 4px;
-      letter-spacing: 2px;
-    }
-
-    .modal-score {
-      display: inline-block;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(0,113,227,0.1);
-      padding: 2px 10px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-
-    .modal-section {
-      margin-bottom: 16px;
-    }
-
-    .modal-section:last-child {
-      margin-bottom: 0;
-    }
-
-    .modal-section-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-tertiary);
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 4px;
-    }
-
-    .modal-section-content {
-      font-size: 15px;
-      line-height: 1.7;
-      color: var(--text-primary);
-      font-family: var(--font-cn);
-    }
-
-    .modal-tags {
-      display: flex;
+    .pulse-dots {
+      display: inline-flex;
       gap: 6px;
-      flex-wrap: wrap;
     }
 
-    .modal-tag {
-      font-size: 12px;
-      padding: 3px 10px;
-      border-radius: 12px;
-      background: var(--bg);
-      color: var(--text-secondary);
-      font-weight: 500;
+    .pulse-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.35;
+      animation: dotPulse 1.1s infinite ease-in-out;
     }
 
-    .modal-tag-btn {
-      font-size: 12px;
-      padding: 3px 10px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,59,48,0.22);
-      background: rgba(255,59,48,0.06);
-      color: var(--red);
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
+    .pulse-dots span:nth-child(2) { animation-delay: 0.16s; }
+    .pulse-dots span:nth-child(3) { animation-delay: 0.32s; }
 
-    .modal-tag-btn:hover {
-      background: rgba(255,59,48,0.14);
-    }
-
-    .modal-tag-btn.active {
-      background: var(--red);
-      color: #fff;
-      border-color: var(--red);
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid var(--card-border);
-    }
-
-    .modal-actions button {
-      flex: 1;
-      padding: 10px;
-      border-radius: 20px;
-      border: none;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .btn-fav {
-      background: var(--bg);
-      color: var(--text-primary);
-    }
-
-    .btn-fav:hover {
-      background: #e8e8ed;
-    }
-
-    .btn-fav.active {
-      background: var(--green);
-      color: white;
-    }
-
-    .btn-discard {
-      background: var(--bg);
-      color: var(--red);
-    }
-
-    .btn-discard:hover {
-      background: rgba(255,59,48,0.1);
-    }
-
-    .btn-discard.active {
-      background: var(--red);
-      color: white;
-    }
-
-    
-    .page {
-      display: none;
-    }
-
-    .page.active {
-      display: block;
+    @keyframes dotPulse {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.3; }
+      40% { transform: scale(1.2); opacity: 1; }
     }
 
     .page-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 24px;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-title-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
     }
 
     .page-header h2 {
       font-family: var(--font-cn);
-      font-size: 24px;
-      font-weight: 600;
+      font-size: 26px;
+      font-weight: 700;
     }
 
     .page-header .count {
-      font-size: 14px;
+      font-size: 13px;
       color: var(--text-secondary);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tool-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      font-family: var(--font-ui);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tool-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
     }
 
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
     }
 
     .card {
-      background: #fff;
-      border: 1px solid var(--card-border);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 20px 22px;
-      box-shadow: var(--shadow-sm);
-      transition: all 0.2s ease;
+      padding: 18px 20px;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
     .card:hover {
-      box-shadow: var(--shadow-sm);
+      border-color: var(--border-strong);
+    }
+
+    .card-pinyin {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      letter-spacing: 1px;
+      margin-bottom: 2px;
     }
 
     .card-name {
       font-family: var(--font-cn);
-      font-size: 22px;
-      font-weight: 600;
+      font-size: 23px;
+      font-weight: 700;
       margin-bottom: 4px;
+      letter-spacing: 1px;
     }
 
     .card-meta {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-secondary);
       margin-bottom: 8px;
     }
@@ -645,31 +869,56 @@
     .card-meaning {
       font-size: 14px;
       color: var(--text-primary);
-      line-height: 1.6;
+      line-height: 1.65;
       font-family: var(--font-cn);
       margin-bottom: 12px;
     }
 
+    .card-note-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      margin-bottom: 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-family: var(--font-ui);
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .card-note-input:focus {
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .card-note-input::placeholder {
+      color: var(--text-tertiary);
+    }
+
     .card-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       flex-wrap: wrap;
     }
 
     .card-actions button {
-      padding: 5px 12px;
-      border-radius: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
       border: none;
       font-size: 12px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
+      font-family: var(--font-ui);
+      transition: all 0.18s ease;
     }
 
     .btn-sm-primary {
       background: var(--accent);
-      color: white;
+      color: #ffffff;
     }
 
     .btn-sm-primary:hover {
@@ -677,144 +926,423 @@
     }
 
     .btn-sm-danger {
-      background: rgba(255,59,48,0.1);
+      background: var(--red-soft);
       color: var(--red);
     }
 
     .btn-sm-danger:hover {
-      background: rgba(255,59,48,0.2);
+      filter: brightness(0.95);
     }
 
     .btn-sm-ghost {
-      background: var(--bg);
+      background: var(--surface-subtle);
       color: var(--text-secondary);
     }
 
     .btn-sm-ghost:hover {
-      background: #e8e8ed;
+      background: var(--surface-hover);
+      color: var(--text-primary);
     }
 
-    
     .star-rating {
       display: flex;
       gap: 2px;
+      margin-right: auto;
     }
 
     .star-rating .star {
-      font-size: 18px;
+      font-size: 17px;
       cursor: pointer;
-      color: #d2d2d7;
-      transition: color 0.15s;
+      color: var(--border-strong);
+      transition: color 0.15s, transform 0.15s;
     }
 
-    .star-rating .star.active {
-      color: var(--orange);
-    }
-
+    .star-rating .star.active,
     .star-rating .star:hover {
       color: var(--orange);
     }
 
-    
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .history-batch {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--card-shadow);
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .history-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .history-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+
+    .history-time {
+      font-size: 12px;
+      color: var(--text-tertiary);
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .history-name-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: var(--font-cn);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .history-name-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .history-name-chip.is-fav {
+      border-color: transparent;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .history-name-chip.is-discarded {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+
+    .section-divider {
+      grid-column: 1 / -1;
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+      margin-bottom: -4px;
+    }
+
     .empty-state {
       text-align: center;
-      padding: 60px 20px;
+      padding: 64px 20px;
       color: var(--text-tertiary);
     }
 
     .empty-state .icon {
-      font-size: 48px;
+      font-size: 40px;
       margin-bottom: 12px;
+      opacity: 0.7;
     }
 
     .empty-state p {
-      font-size: 15px;
+      font-size: 14.5px;
     }
 
-    
-    .toast {
+    .modal-overlay {
+      display: none;
       position: fixed;
-      bottom: 32px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #1d1d1f;
-      color: white;
-      padding: 10px 22px;
-      border-radius: var(--radius-sm);
-      font-size: 14px;
-      font-weight: 500;
-      opacity: 0;
-      transition: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
-      z-index: 300;
-      pointer-events: none;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.38);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .modal-overlay.active {
+      display: flex;
     }
 
-    
-    .site-footer {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 8px 24px 40px;
-      text-align: center;
-      font-size: 13px;
-      color: var(--text-tertiary);
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      max-width: 470px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px 26px 26px;
+      box-shadow: var(--sheet-shadow);
+      animation: modalIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
     }
 
-    .footer-reward-link {
-      background: none;
-      border: none;
-      padding: 4px 10px;
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.95) translateY(14px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .sheet-grabber {
+      display: none;
+      width: 38px;
+      height: 5px;
       border-radius: 999px;
-      font-size: 13px;
+      background: var(--border-strong);
+      margin: 0 auto 14px;
+    }
+
+    .modal-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      min-height: 32px;
+    }
+
+    .modal-pager {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pager-btn {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
       color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s;
-      font-family: var(--font-en);
+      font-family: var(--font-ui);
+      transition: all 0.16s ease;
     }
 
-    .footer-reward-link:hover {
-      background: rgba(217,164,65,0.14);
-      color: #8a5a0c;
+    .pager-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      color: var(--text-primary);
     }
 
-    .reward-modal {
-      max-width: 380px;
+    .pager-btn:disabled {
+      opacity: 0.38;
+      cursor: default;
+    }
+
+    .pager-index {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      font-variant-numeric: tabular-nums;
+      min-width: 42px;
       text-align: center;
-      padding: 28px 26px 24px;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface-subtle);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.18s ease;
+      margin-left: auto;
+    }
+
+    .modal-close:hover {
+      background: var(--surface-hover);
+      color: var(--text-primary);
+    }
+
+    .modal-pinyin {
+      font-size: 14px;
+      color: var(--text-secondary);
+      letter-spacing: 2px;
+      margin-bottom: 2px;
+      min-height: 20px;
+    }
+
+    .modal-name {
+      font-family: var(--font-cn);
+      font-size: 38px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: 3px;
+      line-height: 1.15;
+    }
+
+    .modal-score {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    .modal-section {
+      margin-bottom: 14px;
+    }
+
+    .modal-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-tertiary);
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .modal-section-content {
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--text-primary);
+      font-family: var(--font-cn);
+    }
+
+    .modal-tags {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .modal-tag {
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .modal-tag-btn {
+      font-size: 12px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 59, 48, 0.26);
+      background: var(--red-soft);
+      color: var(--red);
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: all 0.18s ease;
+    }
+
+    .modal-tag-btn.active {
+      background: var(--red);
+      color: #ffffff;
+      border-color: var(--red);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .modal-actions button {
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-ui);
+      transition: all 0.18s ease;
+    }
+
+    .btn-fav {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-fav.active {
+      background: var(--green);
+      color: #ffffff;
+    }
+
+    .btn-discard {
+      background: var(--surface-subtle);
+      color: var(--red);
+    }
+
+    .btn-discard.active {
+      background: var(--red);
+      color: #ffffff;
+    }
+
+    .btn-poster {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .btn-poster:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .reward-modal, .poster-modal {
+      max-width: 390px;
+      text-align: center;
+      padding: 24px 24px 22px;
     }
 
     .reward-title {
       font-family: var(--font-cn);
       font-size: 22px;
       font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
 
     .reward-desc {
-      font-size: 14px;
+      font-size: 13.5px;
       line-height: 1.7;
       color: var(--text-secondary);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .reward-qr-box {
       display: inline-block;
       padding: 10px;
-      background: #fff;
-      border: 1px solid var(--card-border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-md);
-      margin-bottom: 14px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 12px;
     }
 
     .reward-qr-box img {
       display: block;
-      width: 236px;
+      width: 232px;
       max-width: 100%;
       height: auto;
       border-radius: 10px;
@@ -825,68 +1353,366 @@
       color: var(--text-tertiary);
     }
 
-    
-    @media (max-width: 640px) {
-      nav { padding: 0 12px; }
-      .nav-brand { font-size: 16px; }
-      .nav-links button { padding: 6px 10px; font-size: 12px; }
-      .hero h1 { font-size: 32px; }
-      .container { padding: 64px 16px 24px; }
-      .cloud-container { min-height: 340px; padding: 20px; }
-      .modal { padding: 24px; }
-      .reward-modal { padding: 24px 20px 20px; }
-      .reward-qr-box img { width: 210px; }
-      .card-grid { grid-template-columns: 1fr; }
-      .input-section { flex-direction: column; align-items: stretch; }
-      .input-group { width: 100%; }
-      .input-group input { width: 100%; }
+    .poster-preview-wrap {
+      margin: 12px auto 14px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+      max-width: 300px;
+    }
+
+    .poster-preview-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .poster-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+
+    .site-footer {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 4px 20px 44px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-reward-link {
+      background: none;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-ui);
+    }
+
+    .footer-reward-link:hover {
+      background: var(--gold-soft);
+      color: var(--gold);
+    }
+
+    .footer-version {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+    }
+
+    .mobile-tabbar {
+      display: none;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: rgba(20, 22, 26, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 300;
+      pointer-events: none;
+      white-space: nowrap;
+      max-width: calc(100% - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 680px) {
+      .desktop-tabs {
+        display: none;
+      }
+
+      .top-bar {
+        height: 48px;
+        padding: 0 8px 0 14px;
+      }
+
+      .container {
+        padding: calc(74px + env(safe-area-inset-top)) 16px calc(102px + env(safe-area-inset-bottom));
+      }
+
+      .site-footer {
+        padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      }
+
+      .hero {
+        padding: 16px 0 18px;
+      }
+
+      .hero h1 {
+        font-size: 32px;
+      }
+
+      .control-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .input-pill {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .input-pill input {
+        flex: 1;
+        width: auto;
+        text-align: right;
+      }
+
+      .btn-primary {
+        width: 100%;
+      }
+
+      .adv-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .cloud-container {
+        min-height: 320px;
+        padding: 22px 16px;
+      }
+
+      .cloud-grid {
+        min-height: 276px;
+        gap: 10px 12px;
+      }
+
+      .card-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        max-width: 100%;
+        border-radius: 28px 28px 0 0;
+        padding: 12px 20px calc(22px + env(safe-area-inset-bottom));
+        animation: sheetUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .sheet-grabber {
+        display: block;
+      }
+
+      @keyframes sheetUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+      }
+
+      .mobile-tabbar {
+        position: fixed;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(370px, calc(100% - 28px));
+        padding: 5px;
+        border-radius: 999px;
+        z-index: 110;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+      }
+
+      .mobile-tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        padding: 7px 4px;
+        border-radius: 999px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 11px;
+        font-weight: 600;
+        font-family: var(--font-ui);
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .mobile-tab-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .mobile-tab-btn.active {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      .toast {
+        bottom: calc(82px + env(safe-area-inset-bottom));
+      }
     }
   </style>
 </head>
 <body>
 
-  
-  <nav>
-    <div class="nav-brand">Name<span>Cloud</span></div>
-    <div class="nav-links">
-      <button class="active" onclick="switchPage('home')">取名</button>
-      <button onclick="switchPage('favorites')">仓库</button>
-      <button onclick="switchPage('discarded')">抛弃池</button>
-      <button class="nav-reward-btn" type="button" onclick="openRewardModal()">赞赏</button>
+  <header class="top-bar liquid-glass">
+    <div class="brand">
+      <img class="brand-icon" src="favicon.svg" alt="">
+      Name<span>Cloud</span>
     </div>
-  </nav>
 
-  
+    <nav class="desktop-tabs" aria-label="主导航">
+      <button class="active" type="button" data-page="home" onclick="switchPage('home')">取名</button>
+      <button type="button" data-page="favorites" onclick="switchPage('favorites')">仓库</button>
+      <button type="button" data-page="history" onclick="switchPage('history')">历史</button>
+      <button type="button" data-page="discarded" onclick="switchPage('discarded')">抛弃池</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-pill-btn" id="btnTheme" type="button" onclick="cycleTheme()" title="切换外观">自动</button>
+      <button class="icon-pill-btn reward-pill-btn" type="button" onclick="openRewardModal()">赞赏</button>
+    </div>
+  </header>
+
   <div class="toast" id="toast"></div>
 
-  
-  <div class="container page active" id="page-home">
-    <div class="hero">
-      <h1>取名</h1>
-      <p>输入姓氏，选择性别，AI 即刻为您生成寓意美好的名字</p>
-    </div>
+  <main class="container page active" id="page-home">
+    <section class="hero">
+      <h1>灵感取名</h1>
+      <p>输入姓氏与性别，即刻邂逅雅致好名</p>
+    </section>
 
-    <div class="input-section">
-      <div class="input-group">
-        <label>姓</label>
-        <input type="text" id="surname" placeholder="可选" maxlength="2">
+    <section class="control-bar">
+      <div class="input-pill">
+        <label for="surname">姓氏</label>
+        <input type="text" id="surname" placeholder="可选" maxlength="2" autocomplete="off">
       </div>
-      <div class="input-group">
+      <div class="input-pill">
         <label>性别</label>
-                <div class="gender-options">
-          <button class="gender-btn" data-gender="通用" onclick="selectGender(this, '通用')">不限</button>
-          <button class="gender-btn" data-gender="男孩" onclick="selectGender(this, '男孩')">男孩</button>
-          <button class="gender-btn active" data-gender="女孩" onclick="selectGender(this, '女孩')">女孩</button>
+        <div class="segmented" role="radiogroup" aria-label="性别选择">
+          <button class="seg-btn gender-btn" type="button" data-gender="通用" onclick="selectGender(this)">不限</button>
+          <button class="seg-btn gender-btn" type="button" data-gender="男孩" onclick="selectGender(this)">男孩</button>
+          <button class="seg-btn gender-btn active" type="button" data-gender="女孩" onclick="selectGender(this)">女孩</button>
         </div>
       </div>
-      <button class="btn-primary" id="btnGenerate" onclick="handleGenerate()">生成名字</button>
-    
-    
-</div>
+      <button class="btn-primary" id="btnGenerate" type="button" onclick="handleGenerate()">生成名字</button>
+    </section>
+
+    <div class="adv-toggle-row">
+      <button class="adv-toggle-btn" id="btnAdvToggle" type="button" aria-expanded="false" onclick="toggleAdvanced()">
+        <span id="advToggleLabel">更多偏好</span>
+        <svg class="adv-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6l4 4 4-4"/>
+        </svg>
+      </button>
+    </div>
+
+    <section class="adv-panel" id="advPanel">
+      <div class="adv-grid">
+        <div class="adv-field full">
+          <div class="adv-label-row">
+            <span>风格偏好</span>
+            <span class="adv-sub">最多可选 4 项</span>
+          </div>
+          <div class="chip-group" id="styleChips"></div>
+        </div>
+
+        <div class="adv-field">
+          <div class="adv-label-row">
+            <span>字数与辈分字</span>
+            <span class="adv-sub">不含姓氏</span>
+          </div>
+          <div class="adv-inline">
+            <div class="segmented segmented-2">
+              <button class="seg-btn len-btn active" type="button" data-len="2" onclick="selectNameLength(2)">双字名</button>
+              <button class="seg-btn len-btn" type="button" data-len="1" onclick="selectNameLength(1)">单字名</button>
+            </div>
+            <div class="adv-inline" id="fixedCharWrap">
+              <input class="adv-input char-sm" id="fixedChar" type="text" maxlength="1" placeholder="固定字" oninput="onPrefChange()">
+              <div class="segmented segmented-2">
+                <button class="seg-btn pos-btn active" type="button" data-pos="start" onclick="selectFixedPosition('start')">首字</button>
+                <button class="seg-btn pos-btn" type="button" data-pos="end" onclick="selectFixedPosition('end')">尾字</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="adv-field">
+          <div class="adv-label-row">
+            <span>出生季节 / 月份</span>
+            <span class="adv-sub">融入自然时节意象</span>
+          </div>
+          <div class="adv-inline">
+            <div class="chip-group" id="seasonChips"></div>
+            <select class="adv-select" id="birthMonth" onchange="onPrefChange()" aria-label="出生月份">
+              <option value="">不限月份</option>
+              <option value="1">1 月</option>
+              <option value="2">2 月</option>
+              <option value="3">3 月</option>
+              <option value="4">4 月</option>
+              <option value="5">5 月</option>
+              <option value="6">6 月</option>
+              <option value="7">7 月</option>
+              <option value="8">8 月</option>
+              <option value="9">9 月</option>
+              <option value="10">10 月</option>
+              <option value="11">11 月</option>
+              <option value="12">12 月</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="adv-field">
+          <div class="adv-label-row">
+            <span>避讳字</span>
+            <span class="adv-sub">自动避开长辈姓名用字</span>
+          </div>
+          <input class="adv-input w-full" id="avoidChars" type="text" maxlength="6" placeholder="如：国明华（最多 6 字）" oninput="onPrefChange()">
+        </div>
+
+        <div class="adv-field">
+          <div class="adv-label-row">
+            <span>寄托与希冀</span>
+            <span class="adv-sub" id="wishCounter">0 / 30</span>
+          </div>
+          <input class="adv-input w-full" id="wishInput" type="text" maxlength="30" placeholder="如：平安乐观、温润有力量" oninput="onWishInput()">
+        </div>
+      </div>
+
+      <div class="adv-footer">
+        <span id="advSummary">当前为默认随机模式，不设额外限制</span>
+        <button class="text-btn" type="button" onclick="resetPreferences()">清空偏好</button>
+      </div>
+    </section>
 
     <div class="generation-status" id="generationStatus">
       <div class="status-row">
-        <span class="status-title" id="statusTitle">正在生成名字</span>
+        <span class="status-title" id="statusTitle">正在构思好名</span>
         <span class="status-count" id="statusCount">0 / 12</span>
       </div>
       <div class="progress-track">
@@ -894,48 +1720,104 @@
       </div>
     </div>
 
-    
-    <div class="loading" id="loading">
-      <div class="loading-spinner"></div>
-      <p>AI 正在为您创作名字...</p>
-    </div>
-
-    
-    <div class="cloud-container" id="cloud">
+    <section class="cloud-container" id="cloud">
       <div id="cloudWords"></div>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  
-  <div class="container page" id="page-favorites">
+  <section class="container page" id="page-favorites">
     <div class="page-header">
-      <h2>我的仓库</h2>
-      <span class="count" id="favCount">0 个收藏</span>
+      <div class="page-title-group">
+        <h2>我的仓库</h2>
+        <span class="count" id="favCount">0 个收藏</span>
+      </div>
+    </div>
+    <div class="toolbar">
+      <select class="adv-select" id="favSort" onchange="renderFavorites()" aria-label="排序方式">
+        <option value="time">按收藏时间</option>
+        <option value="personal">按个人评分</option>
+        <option value="ai">按综合评分</option>
+      </select>
+      <button class="tool-btn" type="button" onclick="copyFavoritesList()">复制名单</button>
+      <button class="tool-btn" type="button" onclick="exportBackup()">导出备份</button>
+      <button class="tool-btn" type="button" onclick="triggerImportBackup()">导入备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="handleImportBackup(event)">
     </div>
     <div class="card-grid" id="favGrid"></div>
     <div class="empty-state" id="favEmpty">
-      <div class="icon">📦</div>
-      <p>还没有收藏的名字，去取名看看吧</p>
+      <div class="icon">✦</div>
+      <p>还没有收藏的名字，去灵感取名看看吧</p>
     </div>
-  </div>
+  </section>
 
-  
-  <div class="container page" id="page-discarded">
+  <section class="container page" id="page-history">
     <div class="page-header">
-      <h2>抛弃池</h2>
-      <span class="count" id="discardCount">0 个</span>
+      <div class="page-title-group">
+        <h2>历史记录</h2>
+        <span class="count" id="historyCount">0 批</span>
+      </div>
+      <button class="text-btn danger" id="btnClearHistory" type="button" onclick="handleClearHistory()">清空历史</button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+    <div class="empty-state" id="historyEmpty">
+      <div class="icon">◷</div>
+      <p>还没有生成记录，每次生成的名字都会自动保存在这里</p>
+    </div>
+  </section>
+
+  <section class="container page" id="page-discarded">
+    <div class="page-header">
+      <div class="page-title-group">
+        <h2>抛弃池</h2>
+        <span class="count" id="discardCount">0 个</span>
+      </div>
     </div>
     <div class="card-grid" id="discardGrid"></div>
     <div class="empty-state" id="discardEmpty">
-      <div class="icon">🗑️</div>
-      <p>抛弃池是空的</p>
+      <div class="icon">◌</div>
+      <p>抛弃池是空的，已抛弃的名字与风格将自动规避</p>
     </div>
-  </div>
+  </section>
 
-  
+  <footer class="site-footer">
+    <button class="footer-reward-link" type="button" onclick="openRewardModal()">
+      个人开发维护 · 如果帮你找到了心仪的名字，欢迎随心赞赏支持
+    </button>
+    <div class="footer-version">NameCloud v2.0.0</div>
+  </footer>
+
+  <nav class="mobile-tabbar liquid-glass" aria-label="底部导航">
+    <button class="mobile-tab-btn active" type="button" data-page="home" onclick="switchPage('home')">
+      <svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>
+      <span>取名</span>
+    </button>
+    <button class="mobile-tab-btn" type="button" data-page="favorites" onclick="switchPage('favorites')">
+      <svg viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.8-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.9c0 5.4-7.5 10.2-7.5 10.2z"/></svg>
+      <span>仓库</span>
+    </button>
+    <button class="mobile-tab-btn" type="button" data-page="history" onclick="switchPage('history')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.8"/></svg>
+      <span>历史</span>
+    </button>
+    <button class="mobile-tab-btn" type="button" data-page="discarded" onclick="switchPage('discarded')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 8.5l7 7"/></svg>
+      <span>抛弃池</span>
+    </button>
+  </nav>
+
   <div class="modal-overlay" id="modal">
     <div class="modal">
-      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="sheet-grabber"></div>
+      <div class="modal-top-bar">
+        <div class="modal-pager" id="modalPager">
+          <button class="pager-btn" id="btnPrevName" type="button" onclick="stepModal(-1)">‹ 上一个</button>
+          <span class="pager-index" id="modalIndexText">1 / 12</span>
+          <button class="pager-btn" id="btnNextName" type="button" onclick="stepModal(1)">下一个 ›</button>
+        </div>
+        <button class="modal-close" type="button" onclick="closeModal()" aria-label="关闭">✕</button>
+      </div>
+
+      <div class="modal-pinyin" id="modalPinyin"></div>
       <div class="modal-name" id="modalName"></div>
       <div class="modal-score" id="modalScore"></div>
 
@@ -960,22 +1842,37 @@
       </div>
 
       <div class="modal-actions">
-        <button class="btn-fav" id="btnFav" onclick="handleFav()">♡ 收藏</button>
-        <button class="btn-discard" id="btnDiscard" onclick="handleDiscard()">✕ 抛弃</button>
+        <button class="btn-fav" id="btnFav" type="button" onclick="handleFav()">♡ 收藏</button>
+        <button class="btn-discard" id="btnDiscard" type="button" onclick="handleDiscard()">✕ 抛弃</button>
+        <button class="btn-poster" type="button" onclick="openPosterFromModal()">保存卡片</button>
       </div>
     </div>
   </div>
 
-  
-  <footer class="site-footer">
-    <button class="footer-reward-link" type="button" onclick="openRewardModal()">
-      个人开发维护 · 如果帮你找到了心仪的名字，欢迎随心赞赏支持
-    </button>
-  </footer>
+  <div class="modal-overlay" id="posterModal">
+    <div class="modal poster-modal">
+      <div class="sheet-grabber"></div>
+      <div class="modal-top-bar">
+        <span style="font-size:15px;font-weight:700;">名字分享卡片</span>
+        <button class="modal-close" type="button" onclick="closePosterModal()" aria-label="关闭">✕</button>
+      </div>
+      <div class="poster-preview-wrap">
+        <img id="posterPreview" alt="名字分享卡片">
+      </div>
+      <div class="poster-actions">
+        <button class="btn-primary" style="height:40px;padding:0 22px;font-size:14px;" type="button" onclick="downloadPoster()">下载高清卡片</button>
+      </div>
+      <div class="reward-tip">手机端可直接长按上方图片保存，发给家人一起挑选</div>
+    </div>
+  </div>
 
   <div class="modal-overlay" id="rewardModal">
     <div class="modal reward-modal">
-      <button class="modal-close" type="button" onclick="closeRewardModal()">✕</button>
+      <div class="sheet-grabber"></div>
+      <div class="modal-top-bar">
+        <span></span>
+        <button class="modal-close" type="button" onclick="closeRewardModal()" aria-label="关闭">✕</button>
+      </div>
       <div class="reward-title">赞赏支持</div>
       <p class="reward-desc">如果帮你找到了心仪的名字，欢迎随心赞赏支持服务器与 AI 费用，谢谢</p>
       <div class="reward-qr-box">
@@ -985,77 +1882,276 @@
     </div>
   </div>
 
-  
   <script src="storage.js"></script>
   <script src="name-engine.js"></script>
   <script src="ai.js"></script>
   <script>
+    const STYLE_OPTIONS = ['诗经', '楚辞', '唐诗宋词', '文雅', '清新', '大气', '自然', '现代', '简约', '温婉'];
+    const SEASON_OPTIONS = ['', '春', '夏', '秋', '冬'];
+    const THEME_CYCLE = ['auto', 'light', 'dark'];
+    const THEME_LABELS = { auto: '自动', light: '浅色', dark: '深色' };
 
     let currentNames = [];
     let currentSurname = '';
+    let hasGeneratedOnce = false;
+    let renderedWordMap = new Map();
+    let cloudGridEl = null;
+
+    let modalList = [];
+    let modalIndex = -1;
+    let modalSurname = '';
     let currentModalItem = null;
+    let currentPosterDataUrl = '';
+    let currentPosterName = '';
 
-    function switchPage(page) {
-      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.nav-links button').forEach(b => b.classList.remove('active'));
-      document.getElementById(`page-${page}`).classList.add('active');
-      document.querySelector(`.nav-links button[onclick*="${page}"]`).classList.add('active');
+    const selectedStyles = new Set();
+    let selectedSeason = '';
+    let selectedNameLength = 2;
+    let selectedFixedPosition = 'start';
 
-      if (page === 'favorites') renderFavorites();
-      if (page === 'discarded') renderDiscarded();
+    function applyTheme(mode) {
+      document.documentElement.setAttribute('data-theme', mode);
+      const btn = document.getElementById('btnTheme');
+      if (btn) btn.textContent = THEME_LABELS[mode] || '自动';
     }
 
-    function selectGender(btn, gender) {
-      document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+    function cycleTheme() {
+      const current = Storage.getTheme();
+      const next = THEME_CYCLE[(THEME_CYCLE.indexOf(current) + 1) % THEME_CYCLE.length];
+      Storage.setTheme(next);
+      applyTheme(next);
+      showToast(`外观已切换为：${THEME_LABELS[next]}`);
+    }
+
+    function switchPage(page) {
+      document.querySelectorAll('.page').forEach((p) => p.classList.remove('active'));
+      document.querySelectorAll('[data-page]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.page === page);
+      });
+      document.getElementById(`page-${page}`).classList.add('active');
+
+      if (page === 'favorites') renderFavorites();
+      if (page === 'history') renderHistory();
+      if (page === 'discarded') renderDiscarded();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectGender(btn) {
+      document.querySelectorAll('.gender-btn').forEach((b) => b.classList.remove('active'));
       btn.classList.add('active');
     }
 
-    let toastTimer;
+    function toggleAdvanced() {
+      const panel = document.getElementById('advPanel');
+      const btn = document.getElementById('btnAdvToggle');
+      const open = !panel.classList.contains('open');
+      panel.classList.toggle('open', open);
+      btn.setAttribute('aria-expanded', String(open));
+    }
 
+    function initPreferenceControls() {
+      const styleWrap = document.getElementById('styleChips');
+      styleWrap.innerHTML = '';
+      STYLE_OPTIONS.forEach((style) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'chip';
+        chip.dataset.style = style;
+        chip.textContent = style;
+        chip.addEventListener('click', () => {
+          if (selectedStyles.has(style)) {
+            selectedStyles.delete(style);
+            chip.classList.remove('active');
+          } else {
+            if (selectedStyles.size >= 4) {
+              showToast('最多同时选择 4 个偏好风格');
+              return;
+            }
+            selectedStyles.add(style);
+            chip.classList.add('active');
+          }
+          onPrefChange();
+        });
+        styleWrap.appendChild(chip);
+      });
+
+      const seasonWrap = document.getElementById('seasonChips');
+      seasonWrap.innerHTML = '';
+      SEASON_OPTIONS.forEach((season) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `chip ${season === '' ? 'active' : ''}`;
+        chip.dataset.season = season;
+        chip.textContent = season || '不限';
+        chip.addEventListener('click', () => {
+          selectedSeason = season;
+          seasonWrap.querySelectorAll('.chip').forEach((c) => {
+            c.classList.toggle('active', c.dataset.season === season);
+          });
+          onPrefChange();
+        });
+        seasonWrap.appendChild(chip);
+      });
+    }
+
+    function selectNameLength(len) {
+      selectedNameLength = len === 1 ? 1 : 2;
+      document.querySelectorAll('.len-btn').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.len) === selectedNameLength);
+      });
+      document.getElementById('fixedCharWrap').style.display = selectedNameLength === 2 ? 'flex' : 'none';
+      onPrefChange();
+    }
+
+    function selectFixedPosition(pos) {
+      selectedFixedPosition = pos === 'end' ? 'end' : 'start';
+      document.querySelectorAll('.pos-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.pos === selectedFixedPosition);
+      });
+      onPrefChange();
+    }
+
+    function onWishInput() {
+      const val = document.getElementById('wishInput').value;
+      document.getElementById('wishCounter').textContent = `${val.length} / 30`;
+      onPrefChange();
+    }
+
+    function collectPreferences() {
+      const birthMonthVal = document.getElementById('birthMonth').value;
+      const fixedChar = selectedNameLength === 2
+        ? document.getElementById('fixedChar').value.trim().replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 1)
+        : '';
+      const avoidChars = document.getElementById('avoidChars').value.trim().replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 6);
+      const wish = document.getElementById('wishInput').value.trim().slice(0, 30);
+
+      return {
+        preferredStyles: [...selectedStyles],
+        birthSeason: selectedSeason,
+        birthMonth: birthMonthVal ? Number(birthMonthVal) : null,
+        nameLength: selectedNameLength,
+        fixedChar,
+        fixedPosition: selectedFixedPosition,
+        avoidChars,
+        wish,
+      };
+    }
+
+    function buildPreferenceTags(pref) {
+      const tags = [];
+      if (pref.preferredStyles.length > 0) tags.push(...pref.preferredStyles.slice(0, 2));
+      if (pref.nameLength === 1) tags.push('单字名');
+      if (pref.fixedChar) tags.push(`${pref.fixedPosition === 'end' ? '尾' : '首'}字·${pref.fixedChar}`);
+      if (pref.birthMonth) tags.push(`${pref.birthMonth}月`);
+      else if (pref.birthSeason) tags.push(`${pref.birthSeason}季`);
+      if (pref.avoidChars) tags.push(`避讳${pref.avoidChars.length}字`);
+      if (pref.wish) tags.push('含寄托');
+      return tags;
+    }
+
+    function onPrefChange() {
+      const pref = collectPreferences();
+      const activeItems = [];
+      if (pref.preferredStyles.length > 0) activeItems.push(`风格：${pref.preferredStyles.join('/')}`);
+      if (pref.nameLength === 1) activeItems.push('单字名');
+      if (pref.fixedChar) activeItems.push(`固定${pref.fixedPosition === 'end' ? '尾' : '首'}字“${pref.fixedChar}”`);
+      if (pref.birthSeason) activeItems.push(`${pref.birthSeason}季意象`);
+      if (pref.birthMonth) activeItems.push(`${pref.birthMonth}月`);
+      if (pref.avoidChars) activeItems.push(`避讳“${pref.avoidChars}”`);
+      if (pref.wish) activeItems.push('自定义希冀');
+
+      const toggleBtn = document.getElementById('btnAdvToggle');
+      const labelEl = document.getElementById('advToggleLabel');
+      const summaryEl = document.getElementById('advSummary');
+
+      if (activeItems.length > 0) {
+        toggleBtn.classList.add('has-active');
+        labelEl.textContent = `更多偏好 · 已设 ${activeItems.length} 项`;
+        summaryEl.textContent = activeItems.join(' · ');
+      } else {
+        toggleBtn.classList.remove('has-active');
+        labelEl.textContent = '更多偏好';
+        summaryEl.textContent = '当前为默认随机模式，不设额外限制';
+      }
+    }
+
+    function resetPreferences() {
+      selectedStyles.clear();
+      document.querySelectorAll('#styleChips .chip').forEach((c) => c.classList.remove('active'));
+      selectedSeason = '';
+      document.querySelectorAll('#seasonChips .chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.season === '');
+      });
+      document.getElementById('birthMonth').value = '';
+      document.getElementById('fixedChar').value = '';
+      document.getElementById('avoidChars').value = '';
+      document.getElementById('wishInput').value = '';
+      document.getElementById('wishCounter').textContent = '0 / 30';
+      selectNameLength(2);
+      selectFixedPosition('start');
+      onPrefChange();
+      showToast('已恢复默认随机模式');
+    }
+
+    let toastTimer;
     function showToast(msg) {
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
     }
 
     async function handleGenerate() {
-      const surname = document.getElementById('surname').value.trim();
+      const surname = document.getElementById('surname').value.trim().replace(/[^\u4e00-\u9fa5]/g, '').slice(0, 2);
+      document.getElementById('surname').value = surname;
       currentSurname = surname;
       const gender = document.querySelector('.gender-btn.active')?.dataset?.gender || '通用';
+      const preferences = collectPreferences();
+      const targetCount = AI.getConfig().NAMES_COUNT;
 
       const btn = document.getElementById('btnGenerate');
-      const loading = document.getElementById('loading');
       const cloud = document.getElementById('cloud');
 
       btn.disabled = true;
-      btn.textContent = '生成中...';
-      loading.classList.remove('active');
+      btn.textContent = '构思中...';
       cloud.classList.add('active');
       currentNames = [];
-      renderCloud(currentNames, surname);
-      updateGenerationStatus(0, AI.getConfig().NAMES_COUNT, '名字会逐个出现');
+      resetCloudView();
+      updateGenerationStatus(0, targetCount, '灵感名字正在逐个浮现');
 
       try {
         const names = await AI.generateNames(surname, gender, {
+          preferences,
           onProgress: (newNames) => {
             currentNames = mergeNameLists(currentNames, newNames);
-            renderCloud(currentNames, surname);
-            updateGenerationStatus(currentNames.length, AI.getConfig().NAMES_COUNT, '正在补齐解析');
+            syncCloudIncremental(currentNames, surname);
+            updateGenerationStatus(currentNames.length, targetCount, '正在补齐单字与诗词解析');
           },
         });
 
         currentNames = mergeNameLists(currentNames, names);
-        renderCloud(currentNames, surname);
-        updateGenerationStatus(currentNames.length, AI.getConfig().NAMES_COUNT, '生成完成');
-        showToast(`✨ 生成了 ${names.length} 个名字`);
+        syncCloudIncremental(currentNames, surname);
+        updateGenerationStatus(currentNames.length, targetCount, '本批灵感已生成');
+        hasGeneratedOnce = true;
+
+        if (currentNames.length > 0) {
+          Storage.addHistoryBatch({
+            surname,
+            gender,
+            tags: buildPreferenceTags(preferences),
+            names: currentNames,
+          });
+          showToast(`已生成 ${currentNames.length} 个名字`);
+        } else {
+          showToast('当前条件过于严格，未匹配到新名字，可放宽偏好再试');
+        }
       } catch (err) {
-        showToast('❌ ' + err.message);
-        updateGenerationStatus(currentNames.length, AI.getConfig().NAMES_COUNT, '生成失败，请重试');
+        showToast(err.message || '生成失败，请重试');
+        updateGenerationStatus(currentNames.length, targetCount, '生成中断，请稍后重试');
       } finally {
         btn.disabled = false;
-        btn.textContent = '生成名字';
+        btn.textContent = hasGeneratedOnce ? '换一批' : '生成名字';
       }
     }
 
@@ -1076,13 +2172,11 @@
     function mergeNameLists(existing, incoming) {
       const seen = new Set();
       const merged = [];
-
-      [...existing, ...incoming].forEach(item => {
+      [...existing, ...incoming].forEach((item) => {
         if (!item || !item.name || seen.has(item.name)) return;
         seen.add(item.name);
         merged.push(item);
       });
-
       return merged.slice(0, AI.getConfig().NAMES_COUNT);
     }
 
@@ -1095,56 +2189,138 @@
       return hash >>> 0;
     }
 
-    function renderCloud(names, surname) {
+    function resetCloudView() {
       const container = document.getElementById('cloudWords');
       container.innerHTML = '';
+      renderedWordMap.clear();
+      cloudGridEl = null;
 
-      if (!names || names.length === 0) {
-        const placeholder = document.createElement('div');
-        placeholder.className = 'cloud-placeholder';
-        placeholder.textContent = '等待第一批名字出现...';
-        container.appendChild(placeholder);
-        return;
+      const placeholder = document.createElement('div');
+      placeholder.className = 'cloud-placeholder';
+      placeholder.id = 'cloudPlaceholder';
+
+      const dots = document.createElement('div');
+      dots.className = 'pulse-dots';
+      dots.innerHTML = '<span></span><span></span><span></span>';
+
+      const text = document.createElement('div');
+      text.textContent = '正在为您翻阅诗韵字海...';
+
+      placeholder.append(dots, text);
+      container.appendChild(placeholder);
+    }
+
+    function syncCloudIncremental(names, surname) {
+      const container = document.getElementById('cloudWords');
+      if (!names || names.length === 0) return;
+
+      const placeholder = document.getElementById('cloudPlaceholder');
+      if (placeholder) placeholder.remove();
+
+      if (!cloudGridEl) {
+        cloudGridEl = document.createElement('div');
+        cloudGridEl.className = 'cloud-grid';
+        container.appendChild(cloudGridEl);
       }
 
-      const grid = document.createElement('div');
-      grid.className = 'cloud-grid';
-
-      const maxScore = Math.max(...names.map(n => Number(n.score) || 80));
-      const minScore = Math.min(...names.map(n => Number(n.score) || 80));
+      const maxScore = Math.max(...names.map((n) => Number(n.score) || 80));
+      const minScore = Math.min(...names.map((n) => Number(n.score) || 80));
       const range = maxScore - minScore || 1;
-
       const ordered = [...names].sort((a, b) => stableOrderKey(a.name) - stableOrderKey(b.name));
 
-      ordered.forEach((item) => {
+      ordered.forEach((item, idx) => {
         const score = Number(item.score) || 80;
         const ratio = (score - minScore) / range;
-        const fontSize = 16 + ratio * 24;
-        const opacity = 0.65 + ratio * 0.35;
+        const fontSize = 18 + ratio * 22;
+        const opacity = 0.72 + ratio * 0.28;
         const displayName = surname ? surname + item.name : item.name;
+        const orderVal = stableOrderKey(item.name);
 
-        const el = document.createElement('span');
-        el.className = 'cloud-word';
-        if (Storage.isFavorite(displayName)) el.classList.add('is-fav');
-        if (Storage.isDiscarded(displayName)) el.classList.add('is-discarded');
-        el.textContent = displayName;
+        let el = renderedWordMap.get(item.name);
+        if (!el) {
+          el = document.createElement('span');
+          el.className = 'cloud-word';
+          el.dataset.order = String(orderVal);
+          el.textContent = displayName;
+          el.addEventListener('click', () => {
+            const list = [...currentNames].sort((a, b) => stableOrderKey(a.name) - stableOrderKey(b.name));
+            const targetIdx = list.findIndex((x) => x.name === item.name);
+            openModalList(list, targetIdx >= 0 ? targetIdx : idx, surname);
+          });
+
+          const siblings = [...cloudGridEl.children];
+          const insertBeforeNode = siblings.find((node) => Number(node.dataset.order) > orderVal);
+          if (insertBeforeNode) {
+            cloudGridEl.insertBefore(el, insertBeforeNode);
+          } else {
+            cloudGridEl.appendChild(el);
+          }
+          renderedWordMap.set(item.name, el);
+        }
+
         el.style.fontSize = fontSize + 'px';
         el.style.opacity = opacity;
         el.style.color = getColorByScore(score);
         el.title = `${item.meaning || ''} (${score}分)`;
-        el.addEventListener('click', () => openModal(item, surname));
-
-        grid.appendChild(el);
+        el.classList.toggle('is-fav', Storage.isFavorite(displayName));
+        el.classList.toggle('is-discarded', Storage.isDiscarded(displayName));
       });
+    }
 
-      container.appendChild(grid);
+    function refreshCloudStates() {
+      if (currentNames.length > 0 && cloudGridEl) {
+        syncCloudIncremental(currentNames, currentSurname);
+      }
     }
 
     function getColorByScore(score) {
-      if (score >= 90) return '#1d1d1f';
-      if (score >= 80) return '#515154';
-      if (score >= 70) return '#86868b';
-      return '#aeaeb2';
+      if (score >= 90) return 'var(--text-primary)';
+      if (score >= 80) return 'var(--text-secondary)';
+      return 'var(--text-tertiary)';
+    }
+
+    function openModalList(list, index, surname) {
+      if (!Array.isArray(list) || list.length === 0) return;
+      modalList = list;
+      modalIndex = Math.max(0, Math.min(index, list.length - 1));
+      modalSurname = surname || '';
+      renderCurrentModalItem();
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function renderCurrentModalItem() {
+      const item = modalList[modalIndex];
+      if (!item) return;
+
+      const fullName = modalSurname ? modalSurname + item.name : item.name;
+      currentModalItem = { ...item, fullName };
+
+      const pager = document.getElementById('modalPager');
+      if (modalList.length > 1) {
+        pager.style.display = 'flex';
+        document.getElementById('modalIndexText').textContent = `${modalIndex + 1} / ${modalList.length}`;
+        document.getElementById('btnPrevName').disabled = modalIndex <= 0;
+        document.getElementById('btnNextName').disabled = modalIndex >= modalList.length - 1;
+      } else {
+        pager.style.display = 'none';
+      }
+
+      document.getElementById('modalPinyin').textContent = item.pinyin || '';
+      document.getElementById('modalName').textContent = fullName;
+      document.getElementById('modalScore').textContent = `★ ${item.score} 分`;
+      document.getElementById('modalCharAnalysis').textContent = item.charAnalysis || '暂无单字解析';
+      document.getElementById('modalMeaning').textContent = item.meaning || '暂无寓意说明';
+      document.getElementById('modalPoem').textContent = item.poem || '暂无直接出处';
+
+      renderModalTags(currentModalItem);
+      syncModalState();
+    }
+
+    function stepModal(delta) {
+      const next = modalIndex + delta;
+      if (next < 0 || next >= modalList.length) return;
+      modalIndex = next;
+      renderCurrentModalItem();
     }
 
     function syncModalState() {
@@ -1184,7 +2360,7 @@
         styleBtn.className = 'modal-tag-btn';
         const discarded = Storage.isStyleDiscarded(data.style);
         styleBtn.classList.toggle('active', discarded);
-        styleBtn.textContent = discarded ? `已屏蔽「${data.style}」风格（点击恢复）` : `✕ 不喜欢「${data.style}」风格`;
+        styleBtn.textContent = discarded ? `已屏蔽「${data.style}」（恢复）` : `✕ 屏蔽「${data.style}」风格`;
         styleBtn.addEventListener('click', () => {
           if (Storage.isStyleDiscarded(data.style)) {
             Storage.restoreStyle(data.style);
@@ -1200,25 +2376,6 @@
       }
     }
 
-    function openModal(item, surname) {
-      const fullName = surname ? surname + item.name : item.name;
-      currentModalItem = {
-        ...item,
-        fullName,
-      };
-
-      document.getElementById('modalName').textContent = fullName;
-      document.getElementById('modalScore').textContent = `★ ${item.score} 分`;
-      document.getElementById('modalCharAnalysis').textContent = item.charAnalysis || '暂无单字解析';
-      document.getElementById('modalMeaning').textContent = item.meaning || '暂无寓意说明';
-      document.getElementById('modalPoem').textContent = item.poem || '暂无直接出处';
-
-      renderModalTags(currentModalItem);
-      syncModalState();
-
-      document.getElementById('modal').classList.add('active');
-    }
-
     function closeModal() {
       document.getElementById('modal').classList.remove('active');
       currentModalItem = null;
@@ -1232,18 +2389,28 @@
       document.getElementById('rewardModal').classList.remove('active');
     }
 
+    function closePosterModal() {
+      document.getElementById('posterModal').classList.remove('active');
+    }
+
     document.getElementById('modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
-
     document.getElementById('rewardModal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeRewardModal();
+    });
+    document.getElementById('posterModal').addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) closePosterModal();
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeModal();
         closeRewardModal();
+        closePosterModal();
+      } else if (document.getElementById('modal').classList.contains('active')) {
+        if (e.key === 'ArrowLeft') stepModal(-1);
+        if (e.key === 'ArrowRight') stepModal(1);
       }
     });
 
@@ -1253,6 +2420,7 @@
 
       const fullData = {
         name: fullName,
+        pinyin: currentModalItem.pinyin || '',
         charAnalysis: currentModalItem.charAnalysis,
         meaning: currentModalItem.meaning,
         gender: currentModalItem.gender,
@@ -1265,18 +2433,18 @@
         Storage.removeFavorite(fullName);
         showToast('已取消收藏');
       } else {
-
         if (Storage.isDiscarded(fullName)) {
           Storage.restoreName(fullName);
         }
         Storage.addFavorite(fullData);
-        showToast('✓ 已加入仓库');
+        showToast('已加入我的仓库');
       }
 
       syncModalState();
       renderFavorites();
+      renderHistory();
       renderDiscarded();
-      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
+      refreshCloudStates();
     }
 
     function handleDiscard() {
@@ -1285,9 +2453,8 @@
 
       if (Storage.isDiscarded(fullName)) {
         Storage.restoreName(fullName);
-        showToast('已恢复');
+        showToast('已移出抛弃池');
       } else {
-
         if (Storage.isFavorite(fullName)) {
           Storage.removeFavorite(fullName);
         }
@@ -1297,12 +2464,165 @@
 
       syncModalState();
       renderFavorites();
+      renderHistory();
       renderDiscarded();
-      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
+      refreshCloudStates();
+    }
+
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const chars = [...String(text || '')];
+      const lines = [];
+      let line = '';
+      for (const ch of chars) {
+        const test = line + ch;
+        if (ctx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function generatePosterImage(item) {
+      const canvas = document.createElement('canvas');
+      canvas.width = 750;
+      canvas.height = 1120;
+      const ctx = canvas.getContext('2d');
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 750, 1120);
+      bgGrad.addColorStop(0, '#fcfbf8');
+      bgGrad.addColorStop(0.55, '#f6f7fb');
+      bgGrad.addColorStop(1, '#eef2f9');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 750, 1120);
+
+      const glow = ctx.createRadialGradient(375, 220, 20, 375, 220, 320);
+      glow.addColorStop(0, 'rgba(0, 122, 255, 0.08)');
+      glow.addColorStop(1, 'rgba(0, 122, 255, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, 750, 620);
+
+      drawRoundRect(ctx, 42, 42, 666, 1036, 36);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(20, 22, 26, 0.08)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#8b909c';
+      ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      ctx.fillText('NAMECLOUD · 灵感名笺', 375, 110);
+
+      if (item.pinyin) {
+        ctx.fillStyle = '#636773';
+        ctx.font = '500 28px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.fillText(item.pinyin, 375, 195);
+      }
+
+      ctx.fillStyle = '#14161a';
+      ctx.font = '700 104px "Songti SC", "STSong", "Noto Serif SC", serif';
+      ctx.fillText(item.fullName || item.name, 375, 310);
+
+      const badgeText = `${item.gender || '通用'}  ·  ${item.style || '雅致'}  ·  ★ ${item.score || 90} 分`;
+      ctx.font = '600 23px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const badgeW = Math.min(520, ctx.measureText(badgeText).width + 56);
+      drawRoundRect(ctx, 375 - badgeW / 2, 348, badgeW, 50, 25);
+      ctx.fillStyle = 'rgba(0, 122, 255, 0.10)';
+      ctx.fill();
+      ctx.fillStyle = '#007aff';
+      ctx.fillText(badgeText, 375, 381);
+
+      ctx.strokeStyle = 'rgba(20, 22, 26, 0.08)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(96, 444);
+      ctx.lineTo(654, 444);
+      ctx.stroke();
+
+      const sections = [
+        { label: '单字解析', content: item.charAnalysis || '暂无单字解析' },
+        { label: '整体寓意', content: item.meaning || '暂无寓意说明' },
+        { label: '诗词出处', content: item.poem || '暂无直接出处' },
+      ];
+
+      ctx.textAlign = 'left';
+      let y = 504;
+      for (const sec of sections) {
+        ctx.fillStyle = '#969ba8';
+        ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+        ctx.fillText(sec.label, 96, y);
+        y += 38;
+
+        ctx.fillStyle = '#1d2026';
+        ctx.font = '400 28px "Songti SC", "STSong", "Noto Serif SC", serif';
+        const lines = wrapCanvasText(ctx, sec.content, 558).slice(0, 3);
+        for (const line of lines) {
+          ctx.fillText(line, 96, y);
+          y += 42;
+        }
+        y += 28;
+      }
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#969ba8';
+      ctx.font = '500 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+      const host = location.hostname && !/^\d+(\.\d+){3}$/.test(location.hostname) && location.hostname !== 'localhost'
+        ? ` · ${location.hostname}`
+        : '';
+      ctx.fillText(`NameCloud 灵感取名${host}`, 375, 1024);
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function openPosterModal(item) {
+      currentPosterName = item.fullName || item.name;
+      currentPosterDataUrl = generatePosterImage(item);
+      document.getElementById('posterPreview').src = currentPosterDataUrl;
+      document.getElementById('posterModal').classList.add('active');
+    }
+
+    function openPosterFromModal() {
+      if (!currentModalItem) return;
+      openPosterModal(currentModalItem);
+    }
+
+    function downloadPoster() {
+      if (!currentPosterDataUrl) return;
+      const link = document.createElement('a');
+      link.href = currentPosterDataUrl;
+      link.download = `NameCloud-${currentPosterName || '名笺'}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast('已保存高清名字卡片');
     }
 
     function renderFavorites() {
-      const favs = Storage.getFavorites();
+      const sortMode = document.getElementById('favSort')?.value || 'time';
+      const favs = [...Storage.getFavorites()];
+
+      if (sortMode === 'personal') {
+        favs.sort((a, b) => (b.personalScore || 0) - (a.personalScore || 0) || (b.score || 0) - (a.score || 0));
+      } else if (sortMode === 'ai') {
+        favs.sort((a, b) => (b.score || 0) - (a.score || 0));
+      } else {
+        favs.sort((a, b) => String(b.collectedAt || '').localeCompare(String(a.collectedAt || '')));
+      }
+
       const grid = document.getElementById('favGrid');
       const empty = document.getElementById('favEmpty');
       const count = document.getElementById('favCount');
@@ -1317,9 +2637,16 @@
 
       empty.style.display = 'none';
 
-      favs.forEach((item) => {
+      favs.forEach((item, idx) => {
         const card = document.createElement('div');
         card.className = 'card';
+
+        if (item.pinyin) {
+          const pinyinEl = document.createElement('div');
+          pinyinEl.className = 'card-pinyin';
+          pinyinEl.textContent = item.pinyin;
+          card.appendChild(pinyinEl);
+        }
 
         const nameEl = document.createElement('div');
         nameEl.className = 'card-name';
@@ -1332,6 +2659,17 @@
         const meaningEl = document.createElement('div');
         meaningEl.className = 'card-meaning';
         meaningEl.textContent = item.meaning || '';
+
+        const noteInput = document.createElement('input');
+        noteInput.type = 'text';
+        noteInput.className = 'card-note-input';
+        noteInput.maxLength = 40;
+        noteInput.placeholder = '添加备注，如：家人都喜欢';
+        noteInput.value = item.note || '';
+        noteInput.addEventListener('change', () => {
+          Storage.updateNote(item.name, noteInput.value);
+          showToast('备注已保存');
+        });
 
         const actionsEl = document.createElement('div');
         actionsEl.className = 'card-actions';
@@ -1350,11 +2688,17 @@
           ratingEl.appendChild(star);
         }
 
+        const cardBtn = document.createElement('button');
+        cardBtn.type = 'button';
+        cardBtn.className = 'btn-sm-ghost';
+        cardBtn.textContent = '卡片图';
+        cardBtn.addEventListener('click', () => openPosterModal({ ...item, fullName: item.name }));
+
         const detailBtn = document.createElement('button');
         detailBtn.type = 'button';
         detailBtn.className = 'btn-sm-primary';
         detailBtn.textContent = '详情';
-        detailBtn.addEventListener('click', () => openModal(item, ''));
+        detailBtn.addEventListener('click', () => openModalList(favs, idx, ''));
 
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
@@ -1362,8 +2706,8 @@
         removeBtn.textContent = '删除';
         removeBtn.addEventListener('click', () => removeFavorite(item.name));
 
-        actionsEl.append(ratingEl, detailBtn, removeBtn);
-        card.append(nameEl, metaEl, meaningEl, actionsEl);
+        actionsEl.append(ratingEl, cardBtn, detailBtn, removeBtn);
+        card.append(nameEl, metaEl, meaningEl, noteInput, actionsEl);
         grid.appendChild(card);
       });
     }
@@ -1371,17 +2715,166 @@
     function removeFavorite(name) {
       Storage.removeFavorite(name);
       renderFavorites();
-      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
-      showToast('已移除');
+      renderHistory();
+      refreshCloudStates();
+      showToast('已从仓库移除');
+    }
+
+    async function copyFavoritesList() {
+      const favs = Storage.getFavorites();
+      if (favs.length === 0) {
+        showToast('仓库里还没有收藏的名字');
+        return;
+      }
+      const lines = favs.map((item, idx) => {
+        const stars = item.personalScore ? ` [${item.personalScore}星]` : '';
+        const note = item.note ? `（${item.note}）` : '';
+        const pinyin = item.pinyin ? ` ${item.pinyin}` : '';
+        return `${idx + 1}. ${item.name}${pinyin}${stars} — ${item.meaning || ''}${note}`;
+      });
+      const text = `【NameCloud 候选名字】\n${lines.join('\n')}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`已复制 ${favs.length} 个候选名字，可直接粘贴到微信`);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(`已复制 ${favs.length} 个候选名字`);
+      }
+    }
+
+    function exportBackup() {
+      const data = Storage.exportAllData();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `namecloud-backup-${dateStr}.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showToast('已导出本地备份文件');
+    }
+
+    function triggerImportBackup() {
+      document.getElementById('importFile').click();
+    }
+
+    function handleImportBackup(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const result = Storage.importAllData(parsed);
+          renderFavorites();
+          renderHistory();
+          renderDiscarded();
+          refreshCloudStates();
+          showToast(`导入成功，新增 ${result.importedFavs} 个收藏`);
+        } catch (err) {
+          showToast(err.message || '备份文件读取失败');
+        }
+      };
+      reader.readAsText(file, 'utf8');
+    }
+
+    function formatBatchTime(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '';
+      const now = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      if (d.toDateString() === now.toDateString()) return `今天 ${hh}:${mm}`;
+      const yesterday = new Date(now);
+      yesterday.setDate(now.getDate() - 1);
+      if (d.toDateString() === yesterday.toDateString()) return `昨天 ${hh}:${mm}`;
+      return `${d.getMonth() + 1}月${d.getDate()}日 ${hh}:${mm}`;
+    }
+
+    function renderHistory() {
+      const batches = Storage.getHistoryBatches();
+      const listEl = document.getElementById('historyList');
+      const emptyEl = document.getElementById('historyEmpty');
+      const countEl = document.getElementById('historyCount');
+      const clearBtn = document.getElementById('btnClearHistory');
+
+      countEl.textContent = `${batches.length} 批`;
+      clearBtn.style.display = batches.length > 0 ? 'inline-block' : 'none';
+      listEl.innerHTML = '';
+
+      if (batches.length === 0) {
+        emptyEl.style.display = 'block';
+        return;
+      }
+
+      emptyEl.style.display = 'none';
+
+      batches.forEach((batch) => {
+        const card = document.createElement('div');
+        card.className = 'history-batch';
+
+        const meta = document.createElement('div');
+        meta.className = 'history-meta';
+
+        const tagsWrap = document.createElement('div');
+        tagsWrap.className = 'history-tags';
+        const summaryTags = [
+          batch.surname ? `姓·${batch.surname}` : '未定姓氏',
+          batch.gender || '通用',
+          ...(batch.tags || []),
+        ];
+        summaryTags.forEach((t) => {
+          const span = document.createElement('span');
+          span.className = 'history-tag';
+          span.textContent = t;
+          tagsWrap.appendChild(span);
+        });
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'history-time';
+        timeEl.textContent = formatBatchTime(batch.createdAt);
+
+        meta.append(tagsWrap, timeEl);
+
+        const chipsWrap = document.createElement('div');
+        chipsWrap.className = 'history-chips';
+        batch.names.forEach((item, idx) => {
+          const fullName = batch.surname ? batch.surname + item.name : item.name;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'history-name-chip';
+          if (Storage.isFavorite(fullName)) btn.classList.add('is-fav');
+          if (Storage.isDiscarded(fullName)) btn.classList.add('is-discarded');
+          btn.textContent = fullName;
+          btn.addEventListener('click', () => openModalList(batch.names, idx, batch.surname));
+          chipsWrap.appendChild(btn);
+        });
+
+        card.append(meta, chipsWrap);
+        listEl.appendChild(card);
+      });
+    }
+
+    function handleClearHistory() {
+      if (!confirm('确定清空历史生成记录吗？（不会影响已收藏的仓库和抛弃池）')) return;
+      Storage.clearHistoryBatches();
+      renderHistory();
+      showToast('已清空历史记录');
     }
 
     function createSectionHeading(text, marginTop = false) {
       const heading = document.createElement('div');
-      heading.style.gridColumn = '1 / -1';
-      heading.style.fontSize = '13px';
-      heading.style.color = 'var(--text-secondary)';
-      heading.style.fontWeight = '600';
-      heading.style.marginBottom = '-8px';
+      heading.className = 'section-divider';
       if (marginTop) heading.style.marginTop = '8px';
       heading.textContent = text;
       return heading;
@@ -1393,7 +2886,7 @@
 
       const nameEl = document.createElement('div');
       nameEl.className = 'card-name';
-      nameEl.style.fontSize = '18px';
+      nameEl.style.fontSize = '19px';
       nameEl.textContent = title;
 
       const metaEl = document.createElement('div');
@@ -1436,16 +2929,16 @@
         grid.appendChild(createSectionHeading('已抛弃的名字'));
         data.names.forEach((name) => {
           grid.appendChild(
-            createDiscardCard(name, '已抛弃 · 不再生成', () => restoreName(name))
+            createDiscardCard(name, '已抛弃 · 后续不再生成', () => restoreName(name))
           );
         });
       }
 
       if (data.styles.length > 0) {
-        grid.appendChild(createSectionHeading('已抛弃的风格', data.names.length > 0));
+        grid.appendChild(createSectionHeading('已屏蔽的风格', data.names.length > 0));
         data.styles.forEach((style) => {
           grid.appendChild(
-            createDiscardCard(style, '已抛弃 · 不再生成此风格', () => restoreStyle(style))
+            createDiscardCard(style, '已屏蔽 · 后续不再生成此风格', () => restoreStyle(style))
           );
         });
       }
@@ -1454,7 +2947,8 @@
     function restoreName(name) {
       Storage.restoreName(name);
       renderDiscarded();
-      if (currentNames.length > 0) renderCloud(currentNames, currentSurname);
+      renderHistory();
+      refreshCloudStates();
       showToast('已恢复：' + name);
     }
 
@@ -1465,7 +2959,11 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(Storage.getTheme());
+      initPreferenceControls();
+      onPrefChange();
       renderFavorites();
+      renderHistory();
       renderDiscarded();
     });
   </script>

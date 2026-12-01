@@ -12,11 +12,12 @@ function test(name, fn) {
 }
 
 test('extracts nested name objects from partial streamed JSON', () => {
-  const chunk = '{"names":[{"name":"清越","score":94,"meaning":"清朗高远"},';
+  const chunk = '{"names":[{"name":"清越","pinyin":"qīng yuè","score":94,"meaning":"清朗高远"},';
   const names = NameEngine.extractCompleteNameObjects(chunk);
 
   assert.equal(names.length, 1);
   assert.equal(names[0].name, '清越');
+  assert.equal(names[0].pinyin, 'qīng yuè');
   assert.equal(names[0].score, 94);
 });
 
@@ -59,4 +60,37 @@ test('filters surname characters, discarded names/styles, history, and duplicate
   });
 
   assert.deepEqual(filtered.map((item) => item.name), ['清越']);
+});
+
+test('enforces avoidChars, nameLength, and fixedChar position rules', () => {
+  const names = [
+    { name: '明轩', score: 92 },
+    { name: '子澄', score: 94 },
+    { name: '子华', score: 90 },
+    { name: '澄', score: 91 },
+    { name: '景子', score: 89 },
+  ];
+
+  const filteredStart = NameEngine.filterUniqueNames(names, {
+    avoidChars: '华明',
+    nameLength: 2,
+    fixedChar: '子',
+    fixedPosition: 'start',
+    limit: 12,
+  });
+  assert.deepEqual(filteredStart.map((item) => item.name), ['子澄']);
+
+  const filteredEnd = NameEngine.filterUniqueNames(names, {
+    nameLength: 2,
+    fixedChar: '子',
+    fixedPosition: 'end',
+    limit: 12,
+  });
+  assert.deepEqual(filteredEnd.map((item) => item.name), ['景子']);
+
+  const filteredSingle = NameEngine.filterUniqueNames(names, {
+    nameLength: 1,
+    limit: 12,
+  });
+  assert.deepEqual(filteredSingle.map((item) => item.name), ['澄']);
 });

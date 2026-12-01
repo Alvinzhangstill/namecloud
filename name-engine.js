@@ -71,12 +71,32 @@
       return fresh;
     },
 
-    filterUniqueNames(names, { surname = '', storage, limit = names.length } = {}) {
+    filterUniqueNames(
+      names,
+      {
+        surname = '',
+        storage,
+        limit = names.length,
+        avoidChars = '',
+        nameLength = 0,
+        fixedChar = '',
+        fixedPosition = 'start',
+      } = {}
+    ) {
       const seen = new Set();
       const unique = [];
+      const avoidSet = new Set([...String(avoidChars || '')]);
 
       for (const item of names) {
         if (!item?.name || seen.has(item.name)) continue;
+
+        const chars = [...item.name];
+        if (nameLength > 0 && chars.length !== nameLength) continue;
+        if (fixedChar && (!nameLength || nameLength === 2)) {
+          if (fixedPosition === 'end' && chars[chars.length - 1] !== fixedChar) continue;
+          if (fixedPosition !== 'end' && chars[0] !== fixedChar) continue;
+        }
+        if (avoidSet.size > 0 && chars.some((ch) => avoidSet.has(ch))) continue;
 
         const fullName = surname ? surname + item.name : item.name;
         if (storage?.isDiscarded?.(fullName)) continue;
@@ -84,7 +104,7 @@
         if (storage?.isInHistory?.(fullName)) continue;
         if (storage?.isInGivenNameHistory?.(item.name)) continue;
         if (surname && [...surname].some((ch) => item.name.includes(ch))) continue;
-        if (storage?.isStrongSurname?.(item.name[0])) continue;
+        if (!fixedChar && storage?.isStrongSurname?.(chars[0])) continue;
 
         seen.add(item.name);
         unique.push(item);
