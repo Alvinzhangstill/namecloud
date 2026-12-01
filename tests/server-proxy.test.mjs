@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createAppServer } from '../server/index.mjs';
-import { sanitizeGeneratePayload } from '../server/prompt.mjs';
+import { buildNamingMessages, sanitizeGeneratePayload } from '../server/prompt.mjs';
 
 function listen(server) {
   return new Promise((resolve) => {
@@ -22,6 +22,14 @@ function close(server) {
     count: 999,
     excludedNames: ['林安澜', 'drop table;', '林安澜'],
     excludedStyles: ['豪迈', '不存在的风格'],
+    preferredStyles: ['诗经', '豪迈', '清新', '不存在'],
+    birthSeason: '秋',
+    birthMonth: 10,
+    nameLength: 2,
+    fixedChar: '子ab',
+    fixedPosition: 'start',
+    avoidChars: '国明华123国明',
+    wish: '平安喜乐<script>alert(1)</script>温润如玉',
     stream: true,
   });
 
@@ -30,7 +38,23 @@ function close(server) {
   assert.equal(sanitized.count, 20);
   assert.deepEqual(sanitized.excludedNames, ['林安澜']);
   assert.deepEqual(sanitized.excludedStyles, ['豪迈']);
-  console.log('ok - sanitizes input payload and blocks prompt injection');
+  assert.deepEqual(sanitized.preferredStyles, ['诗经', '清新']);
+  assert.equal(sanitized.birthSeason, '秋');
+  assert.equal(sanitized.birthMonth, 10);
+  assert.equal(sanitized.nameLength, 2);
+  assert.equal(sanitized.fixedChar, '子');
+  assert.equal(sanitized.fixedPosition, 'start');
+  assert.equal(sanitized.avoidChars, '国明华');
+  assert.equal(sanitized.wish, '平安喜乐温润如玉');
+
+  const messages = buildNamingMessages(sanitized);
+  assert.ok(messages[1].content.includes('pinyin'));
+  assert.ok(messages[1].content.includes('诗经、清新'));
+  assert.ok(messages[1].content.includes('首字（第一个字）必须为“子”'));
+  assert.ok(messages[1].content.includes('国、明、华'));
+  assert.ok(messages[1].content.includes('10月出生'));
+  assert.ok(messages[1].content.includes('平安喜乐温润如玉'));
+  console.log('ok - sanitizes advanced payload and builds safe naming prompt');
 }
 
 {
@@ -48,7 +72,7 @@ function close(server) {
     if (reqBody.stream) {
       const payload = JSON.stringify({
         names: [
-          { name: '清越', charAnalysis: '清：清朗；越：超越', meaning: '清朗高远', gender: '女孩', style: '清新', poem: '出自《楚辞》', score: 95 },
+          { name: '清越', pinyin: 'qīng yuè', charAnalysis: '清：清朗；越：超越', meaning: '清朗高远', gender: '女孩', style: '清新', poem: '出自《楚辞》', score: 95 },
         ],
       });
       const sse = [
@@ -61,7 +85,7 @@ function close(server) {
 
     return new Response(
       JSON.stringify({
-        choices: [{ message: { content: '{"names":[{"name":"知微","score":92}]}' } }],
+        choices: [{ message: { content: '{"names":[{"name":"知微","pinyin":"zhī wēi","score":92}]}' } }],
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
     );
@@ -74,6 +98,8 @@ function close(server) {
       allowedOrigins: ['http://8.137.193.192:8088'],
       rateLimitPerMinute: 2,
       rateLimitPerDay: 5,
+      globalRateLimitPerDay: 3,
+      trustProxy: true,
       serveStatic: true,
     },
     { fetchImpl: mockFetch }
@@ -85,9 +111,10 @@ function close(server) {
     assert.equal(healthRes.status, 200);
     const healthJson = await healthRes.json();
     assert.equal(healthJson.ok, true);
+    assert.equal(healthJson.version, '2.0.0');
     assert.equal(healthJson.keyConfigured, true);
     assert.equal(JSON.stringify(healthJson).includes(fakeKey), false);
-    console.log('ok - health endpoint responds without leaking secrets');
+    console.log('ok - health endpoint responds with v2.0.0 without leaking secrets');
 
     const blockedRes = await fetch(`${baseUrl}/api/names/generate`, {
       method: 'POST',
@@ -105,6 +132,7 @@ function close(server) {
       headers: {
         'Content-Type': 'application/json',
         Origin: 'http://8.137.193.192:8088',
+        'X-Forwarded-For': '10.0.0.1',
       },
       body: JSON.stringify({ surname: '林', gender: '女孩', count: 6, stream: true }),
     });
@@ -123,7 +151,10 @@ function close(server) {
 
     const appRes = await fetch(`${baseUrl}/api/names/generate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '10.0.0.1',
+      },
       body: JSON.stringify({ surname: '林', gender: '女孩', count: 6, stream: false }),
     });
     assert.equal(appRes.status, 200);
@@ -133,7 +164,10 @@ function close(server) {
 
     const rateLimitedRes = await fetch(`${baseUrl}/api/names/generate`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '10.0.0.1',
+      },
       body: JSON.stringify({ surname: '林', gender: '女孩', stream: false }),
     });
     assert.equal(rateLimitedRes.status, 429);
@@ -141,8 +175,34 @@ function close(server) {
     assert.ok(limitJson.error.includes('请求太频繁'));
     console.log('ok - enforces per-minute rate limit with 429');
 
+    const secondIpOk = await fetch(`${baseUrl}/api/names/generate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '10.0.0.2',
+      },
+      body: JSON.stringify({ surname: '林', gender: '女孩', stream: false }),
+    });
+    assert.equal(secondIpOk.status, 200);
+
+    const globalLimitRes = await fetch(`${baseUrl}/api/names/generate`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Forwarded-For': '10.0.0.3',
+      },
+      body: JSON.stringify({ surname: '林', gender: '女孩', stream: false }),
+    });
+    assert.equal(globalLimitRes.status, 429);
+    const globalLimitJson = await globalLimitRes.json();
+    assert.ok(globalLimitJson.error.includes('全站灵感额度'));
+    console.log('ok - enforces global daily circuit breaker across IPs with 429');
+
     const indexRes = await fetch(`${baseUrl}/`);
     assert.equal(indexRes.status, 200);
+    const faviconRes = await fetch(`${baseUrl}/favicon.svg`);
+    assert.equal(faviconRes.status, 200);
+    assert.equal(faviconRes.headers.get('content-type'), 'image/svg+xml');
     const rewardRes = await fetch(`${baseUrl}/assets/wechat-reward.jpg`);
     assert.equal(rewardRes.status, 200);
     assert.equal(rewardRes.headers.get('content-type'), 'image/jpeg');
@@ -152,9 +212,9 @@ function close(server) {
     assert.equal(envRes.status, 404);
     const serverCodeRes = await fetch(`${baseUrl}/server/index.mjs`);
     assert.equal(serverCodeRes.status, 404);
-    console.log('ok - static allowlist serves frontend and reward image only and hides config/server files');
+    console.log('ok - static allowlist serves frontend, favicon, and reward image only');
 
-    assert.equal(upstreamCalls.length, 2);
+    assert.equal(upstreamCalls.length, 3);
   } finally {
     await close(server);
   }
