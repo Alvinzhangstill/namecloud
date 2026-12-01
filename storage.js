@@ -67,6 +67,37 @@ const Storage = {
     return this.getGivenNameHistory().includes(givenName);
   },
 
+  getHistoryBatches() {
+    const list = readJSON('name_history_batches', []);
+    return Array.isArray(list) ? list : [];
+  },
+  addHistoryBatch(batch) {
+    if (!batch || !Array.isArray(batch.names) || batch.names.length === 0) return;
+    const batches = this.getHistoryBatches();
+    const record = {
+      id: batch.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      createdAt: batch.createdAt || new Date().toISOString(),
+      surname: batch.surname || '',
+      gender: batch.gender || '通用',
+      tags: Array.isArray(batch.tags) ? batch.tags.slice(0, 6) : [],
+      names: batch.names.map((item) => ({
+        name: item.name,
+        pinyin: item.pinyin || '',
+        charAnalysis: item.charAnalysis || '',
+        meaning: item.meaning || '',
+        gender: item.gender || '通用',
+        style: item.style || '',
+        poem: item.poem || '',
+        score: item.score ?? 85,
+      })),
+    };
+    batches.unshift(record);
+    writeJSON('name_history_batches', batches.slice(0, 20));
+  },
+  clearHistoryBatches() {
+    writeJSON('name_history_batches', []);
+  },
+
   isStrongSurname(char) {
     return STRONG_SURNAMES.has(char);
   },
@@ -81,8 +112,10 @@ const Storage = {
   addFavorite(nameData) {
     const favorites = this.getFavorites();
     if (favorites.some((f) => f.name === nameData.name)) return false;
-    favorites.push({
+    favorites.unshift({
       ...nameData,
+      pinyin: nameData.pinyin || '',
+      note: nameData.note || '',
       collectedAt: new Date().toISOString(),
       personalScore: 0,
     });
@@ -98,6 +131,14 @@ const Storage = {
     const item = favorites.find((f) => f.name === name);
     if (item) {
       item.personalScore = score;
+      writeJSON('name_favorites', favorites);
+    }
+  },
+  updateNote(name, note) {
+    const favorites = this.getFavorites();
+    const item = favorites.find((f) => f.name === name);
+    if (item) {
+      item.note = String(note || '').trim().slice(0, 40);
       writeJSON('name_favorites', favorites);
     }
   },
@@ -142,5 +183,88 @@ const Storage = {
   },
   isStyleDiscarded(style) {
     return Boolean(style) && this.getDiscarded().styles.includes(style);
+  },
+
+  getTheme() {
+    return readJSON('name_theme', 'auto');
+  },
+  setTheme(mode) {
+    if (['auto', 'light', 'dark'].includes(mode)) {
+      writeJSON('name_theme', mode);
+    }
+  },
+
+  exportAllData() {
+    return {
+      app: 'NameCloud',
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      favorites: this.getFavorites(),
+      discarded: this.getDiscarded(),
+      historyBatches: this.getHistoryBatches(),
+      history: this.getHistory(),
+      givenHistory: this.getGivenNameHistory(),
+    };
+  },
+  importAllData(payload) {
+    if (!payload || typeof payload !== 'object') {
+      throw new Error('备份文件格式无效');
+    }
+
+    let importedFavs = 0;
+    if (Array.isArray(payload.favorites)) {
+      const existing = this.getFavorites();
+      const map = new Map(existing.map((item) => [item.name, item]));
+      payload.favorites.forEach((item) => {
+        if (!item?.name || typeof item.name !== 'string') return;
+        if (!map.has(item.name)) {
+          map.set(item.name, {
+            name: item.name,
+            pinyin: item.pinyin || '',
+            charAnalysis: item.charAnalysis || '',
+            meaning: item.meaning || '',
+            gender: item.gender || '通用',
+            style: item.style || '',
+            poem: item.poem || '',
+            score: Number(item.score) || 85,
+            personalScore: Number(item.personalScore) || 0,
+            note: String(item.note || '').slice(0, 40),
+            collectedAt: item.collectedAt || new Date().toISOString(),
+          });
+          importedFavs += 1;
+        }
+      });
+      writeJSON('name_favorites', [...map.values()]);
+    }
+
+    if (payload.discarded && typeof payload.discarded === 'object') {
+      const current = this.getDiscarded();
+      const mergedNames = [...new Set([...current.names, ...(Array.isArray(payload.discarded.names) ? payload.discarded.names : [])])];
+      const mergedStyles = [...new Set([...current.styles, ...(Array.isArray(payload.discarded.styles) ? payload.discarded.styles : [])])];
+      writeJSON('name_discarded', { names: mergedNames, styles: mergedStyles });
+    }
+
+    if (Array.isArray(payload.historyBatches)) {
+      const existing = this.getHistoryBatches();
+      const ids = new Set(existing.map((b) => b.id));
+      const merged = [...existing];
+      payload.historyBatches.forEach((b) => {
+        if (b?.id && Array.isArray(b.names) && !ids.has(b.id)) {
+          ids.add(b.id);
+          merged.push(b);
+        }
+      });
+      merged.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      writeJSON('name_history_batches', merged.slice(0, 20));
+    }
+
+    if (Array.isArray(payload.history)) {
+      this.addToHistory(payload.history);
+    }
+    if (Array.isArray(payload.givenHistory)) {
+      this.addToGivenNameHistory(payload.givenHistory);
+    }
+
+    return { importedFavs };
   },
 };

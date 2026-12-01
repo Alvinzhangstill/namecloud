@@ -1,6 +1,7 @@
 const APP_CONFIG = {
   API_BASE_URL: '',
   NAMES_COUNT: 12,
+  VERSION: '2.0.0',
 };
 
 function getConfig() {
@@ -15,8 +16,8 @@ const AI = {
 
   async generateNames(surname = '', gender = '通用', options = {}) {
     const normalized = typeof options === 'number'
-      ? { retryCount: options }
-      : { retryCount: 0, onProgress: null, ...options };
+      ? { retryCount: options, preferences: {} }
+      : { retryCount: 0, onProgress: null, preferences: {}, ...options };
 
     if (normalized.onProgress && this.canStream()) {
       try {
@@ -40,9 +41,9 @@ const AI = {
     return `${base}/api/names/generate`;
   },
 
-  async generateStream(surname, gender, { onProgress }) {
+  async generateStream(surname, gender, { onProgress, preferences = {} }) {
     const limit = getConfig().NAMES_COUNT;
-    const response = await this.requestNames(surname, gender, { stream: true });
+    const response = await this.requestNames(surname, gender, { stream: true, preferences });
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     const progressed = new Set();
@@ -63,7 +64,7 @@ const AI = {
 
         fullContent += delta;
         const parsed = NameEngine.extractCompleteNameObjects(fullContent);
-        const filtered = this.filterNames(parsed, surname, limit);
+        const filtered = this.filterNames(parsed, surname, limit, preferences);
         const fresh = NameEngine.takeFreshNames(filtered, progressed);
 
         if (fresh.length > 0) {
@@ -80,13 +81,15 @@ const AI = {
     let names = this.filterNames(
       NameEngine.extractCompleteNameObjects(fullContent),
       surname,
-      limit
+      limit,
+      preferences
     );
 
     if (names.length < limit) {
       const extra = await this.generateRegular(surname, gender, {
         retryCount: 0,
         skipHistoryWrite: true,
+        preferences,
       });
       names = this.mergeNames(names, extra, limit);
       const fresh = NameEngine.takeFreshNames(names, progressed);
@@ -99,11 +102,12 @@ const AI = {
 
   async generateRegular(surname, gender, options = {}) {
     const limit = getConfig().NAMES_COUNT;
-    const response = await this.requestNames(surname, gender, { stream: false });
+    const preferences = options.preferences || {};
+    const response = await this.requestNames(surname, gender, { stream: false, preferences });
     const data = await response.json();
     const content = data.content ?? data.choices?.[0]?.message?.content ?? '';
     const result = this.parseRegularContent(content);
-    let names = this.filterNames(result.names || [], surname, limit);
+    let names = this.filterNames(result.names || [], surname, limit, preferences);
 
     if (names.length < limit && (options.retryCount || 0) < 1) {
       const extra = await this.generateRegular(surname, gender, {
@@ -118,14 +122,14 @@ const AI = {
     return names.slice(0, limit);
   },
 
-  buildRequestPayload(surname, gender, stream) {
+  buildRequestPayload(surname, gender, stream, preferences = {}) {
     const cfg = getConfig();
     const discarded = Storage.getDiscarded();
     const history = Storage.getHistory();
     const givenHistory = Storage.getGivenNameHistory();
     const excludedNames = [...new Set([...history.slice(-100), ...discarded.names])].slice(-120);
 
-    return {
+    const payload = {
       surname,
       gender,
       count: cfg.NAMES_COUNT,
@@ -134,16 +138,41 @@ const AI = {
       excludedStyles: discarded.styles || [],
       stream,
     };
+
+    if (Array.isArray(preferences.preferredStyles) && preferences.preferredStyles.length > 0) {
+      payload.preferredStyles = preferences.preferredStyles;
+    }
+    if (preferences.birthSeason) {
+      payload.birthSeason = preferences.birthSeason;
+    }
+    if (preferences.birthMonth) {
+      payload.birthMonth = Number(preferences.birthMonth);
+    }
+    if (preferences.nameLength === 1 || preferences.nameLength === 2) {
+      payload.nameLength = preferences.nameLength;
+    }
+    if (preferences.fixedChar) {
+      payload.fixedChar = preferences.fixedChar;
+      payload.fixedPosition = preferences.fixedPosition === 'end' ? 'end' : 'start';
+    }
+    if (preferences.avoidChars) {
+      payload.avoidChars = preferences.avoidChars;
+    }
+    if (preferences.wish) {
+      payload.wish = preferences.wish;
+    }
+
+    return payload;
   },
 
-  async requestNames(surname, gender, { stream }) {
+  async requestNames(surname, gender, { stream, preferences = {} }) {
     const endpoint = this.resolveEndpoint();
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(this.buildRequestPayload(surname, gender, stream)),
+      body: JSON.stringify(this.buildRequestPayload(surname, gender, stream, preferences)),
     });
 
     if (!response.ok) {
@@ -185,11 +214,15 @@ const AI = {
     }
   },
 
-  filterNames(names, surname, limit) {
+  filterNames(names, surname, limit, preferences = {}) {
     return NameEngine.filterUniqueNames(names, {
       surname,
       storage: Storage,
       limit,
+      avoidChars: preferences.avoidChars || '',
+      nameLength: preferences.nameLength || 0,
+      fixedChar: preferences.fixedChar || '',
+      fixedPosition: preferences.fixedPosition || 'start',
     });
   },
 
