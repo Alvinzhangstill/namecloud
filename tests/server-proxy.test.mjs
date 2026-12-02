@@ -111,10 +111,10 @@ function close(server) {
     assert.equal(healthRes.status, 200);
     const healthJson = await healthRes.json();
     assert.equal(healthJson.ok, true);
-    assert.equal(healthJson.version, '2.0.1');
+    assert.equal(healthJson.version, '2.0.2');
     assert.equal(healthJson.keyConfigured, true);
     assert.equal(JSON.stringify(healthJson).includes(fakeKey), false);
-    console.log('ok - health endpoint responds with v2.0.1 without leaking secrets');
+    console.log('ok - health endpoint responds with v2.0.2 without leaking secrets');
 
     const blockedRes = await fetch(`${baseUrl}/api/names/generate`, {
       method: 'POST',

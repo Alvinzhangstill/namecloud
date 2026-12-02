@@ -1,7 +1,7 @@
 const APP_CONFIG = {
   API_BASE_URL: '',
   NAMES_COUNT: 12,
-  VERSION: '2.0.1',
+  VERSION: '2.0.2',
 };
 
 function getConfig() {

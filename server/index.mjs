@@ -146,7 +146,7 @@ export function createAppServer(configOverrides = {}, deps = {}) {
         sendJson(res, 200, {
           ok: true,
           service: 'namecloud-api',
-          version: '2.0.1',
+          version: '2.0.2',
           keyConfigured: Boolean(config.deepseekApiKey),
           timestamp: new Date().toISOString(),
         });
