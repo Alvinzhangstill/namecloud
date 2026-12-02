@@ -1561,9 +1561,29 @@
       color: var(--gold);
     }
 
-    .footer-version {
+    .footer-meta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
       font-size: 11.5px;
       color: var(--text-tertiary);
+    }
+
+    .footer-sep {
+      opacity: 0.6;
+    }
+
+    .footer-icp-link {
+      color: var(--text-tertiary);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-icp-link:hover {
+      color: var(--text-secondary);
+      text-decoration: underline;
     }
 
     .mobile-tabbar {
@@ -1949,7 +1969,11 @@
     <button class="footer-reward-link" type="button" onclick="openRewardModal()">
       个人开发维护 · 如果帮你找到了心仪的名字，欢迎随心赞赏支持
     </button>
-    <div class="footer-version">NameCloud v2.0.2</div>
+    <div class="footer-meta">
+      <span>NameCloud v2.0.3</span>
+      <span class="footer-sep">·</span>
+      <a class="footer-icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">蜀ICP备2026076939号-1</a>
+    </div>
   </footer>
 
   <nav class="mobile-tabbar liquid-glass" aria-label="底部导航">
